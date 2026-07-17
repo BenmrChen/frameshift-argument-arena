@@ -107,11 +107,16 @@ button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .turn-counter strong, .focus-counter strong { color: var(--cyan); font-family: 'Chakra Petch'; font-size: 26px; }
 .battle-grid { display: grid; grid-template-columns: 300px 1fr; gap: 12px; min-height: 300px; }
 .lanes-panel { padding: 18px; }
-.arena-center { position: relative; padding: 18px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; gap: 14px; align-items: center; }
+.arena-center { position: relative; padding: 18px; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr auto; gap: 14px; align-items: center; }
 .examiner-line { grid-column: 1 / -1; display: flex; align-items: center; gap: 15px; }
 .examiner-line > div:last-child { display: grid; gap: 4px; }
 .examiner-line small { color: var(--coral); font-size: 8px; letter-spacing: .14em; }
 .examiner-line strong { color: #d9e6f2; font-size: 12px; line-height: 1.45; }
+.turn-instruction { grid-column: 1 / -1; padding: 12px 14px; border-left: 3px solid var(--cyan); background: rgba(72,233,225,.07); }
+.turn-instruction > strong { display: block; color: #f4f8ff; font-size: 12px; line-height: 1.45; }
+.turn-instruction p { margin: 5px 0 9px; color: #aebfd0; font-size: 10px; line-height: 1.45; }
+.turn-instruction > div { display: flex; gap: 6px; }
+.turn-instruction span { padding: 5px 8px; color: var(--cyan); border: 1px solid rgba(72,233,225,.25); font-size: 8px; font-weight: 700; }
 .argument-chain { display: flex; align-items: center; gap: 6px; }
 .argument-chain span { min-width: 64px; padding: 10px; display: grid; place-items: center; gap: 4px; color: #4e6072; border: 1px solid rgba(138,185,226,.12); background: rgba(255,255,255,.02); }
 .argument-chain span.filled { color: var(--cyan); border-color: rgba(72,233,225,.32); background: rgba(72,233,225,.06); }
@@ -132,6 +137,9 @@ button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 .cost { display: grid; width: 22px; aspect-ratio: 1; place-items: center; color: #041016; background: var(--card); font-size: 12px; }
 .glyph { font-size: 15px; }
 .card-art { height: 52px; display: grid; place-items: center; color: var(--card); font-size: 35px; opacity: .8; }
+.recommended-chip { display: inline-block; margin-bottom: 6px; padding: 4px 7px; color: #031115; background: var(--card); font-size: 8px; font-weight: 800; }
+.card-section-label { display: block; color: var(--card); font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.card-section-label.effect-label { margin-top: 10px; }
 .game-card h3 { margin: 5px 0; font-family: 'Chakra Petch'; font-size: 16px; }
 .game-card p { margin: 0; color: #a6b6c5; font-size: 10px; line-height: 1.4; }
 .card-effect { margin-top: 9px; padding-top: 8px; color: #cfdae5; border-top: 1px solid var(--line); font-size: 9px; line-height: 1.35; }

@@ -85,7 +85,7 @@
 
 ## 預定變更
 
-下一步完成 Phase 1 AI 與內容層：加入 server-side GPT-5.6 Structured Outputs、runtime schema validation、timeout／retry、可信 evidence pack，並部署公開 Web demo。保留現有固定 fallback，確保 API 失敗時仍可完整遊玩。
+先修正首次真人試玩暴露的 P0 UX 問題：把抽象卡名與效果改成辯論新手能直接理解的白話內容，在每回合明示「對手正在問什麼、玩家不用打字、應選 1–2 張什麼牌」，並把卡牌、戰線、對手台詞與操作提示提高到正常閱讀字級。完成並驗證後，再繼續 GPT-5.6 與部署。
 
 ## 已完成變更
 

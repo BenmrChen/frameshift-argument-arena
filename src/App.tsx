@@ -19,6 +19,9 @@ const copy = {
     route: 'Framing route', proposition: 'Your proposition', startingPressure: 'Starting pressure', boosted: 'Framing-sensitive cards',
     battle: 'Argument arena', turn: 'Turn', focus: 'Focus', intent: 'Opponent intent', selected: 'Argument sequence',
     commit: 'Commit argument', empty: 'Select up to two cards in order.', next: 'Next turn', xray: 'Open Argument X-ray',
+    howToPlay: 'No typing. Read the question, pick 1–2 cards that answer it, then commit.',
+    stepRead: '1  Read the question', stepPick: '2  Pick 1–2 cards', stepSend: '3  Commit',
+    cardMeans: 'Your argument', cardDoes: 'Why pick it', answersNow: 'Good for this turn', framingBonus: 'Matches your framing +1',
     player: 'You', opponent: 'Examiner', controlled: 'Controlled', tied: 'Contested',
     victory: 'Argument defended', defeat: 'Argument breached', draw: 'Unresolved',
     strength: 'Strongest signal', weakness: 'Broken link', retry: 'Retry key turn', replay: 'Play again',
@@ -35,6 +38,9 @@ const copy = {
     continue: '分析戰場', preview: '戰局預覽', begin: '挑戰 The Examiner', route: 'Framing 路線', proposition: '你的命題',
     startingPressure: '初始壓力', boosted: '受 framing 強化的卡牌', battle: '論證競技場', turn: '回合', focus: 'Focus', intent: '對手意圖',
     selected: '論證順序', commit: '送出論證', empty: '依序選擇最多兩張牌。', next: '下一回合', xray: '開啟 Argument X-ray',
+    howToPlay: '不用打字。先看對手的問題，選 1–2 張能回答它的牌，再按「送出論證」。',
+    stepRead: '1  看對手問題', stepPick: '2  選 1–2 張牌', stepSend: '3  送出論證',
+    cardMeans: '你要說的話', cardDoes: '選它的用途', answersNow: '適合本回合', framingBonus: '符合你的辯題 +1',
     player: '你', opponent: '考官', controlled: '控制', tied: '爭奪中', victory: '成功防守論證', defeat: '論證遭到突破', draw: '尚未分出高下',
     strength: '最強訊號', weakness: '斷裂環節', retry: '重試關鍵回合', replay: '再玩一次', compare: '重試比較',
     original: '原本', revised: '修改後', resolveRetry: '測試修改', improvement: '改變結果', finish: '返回 X-ray',
@@ -81,15 +87,19 @@ function LaneMeter({ lane, player, opponent, locale, active = false }: { lane: L
   </div>
 }
 
-function GameCard({ card, locale, selectedIndex, disabled, boosted, onClick }: { card: Card; locale: Locale; selectedIndex: number; disabled: boolean; boosted: boolean; onClick: () => void }) {
+function GameCard({ card, locale, selectedIndex, disabled, boosted, recommended = false, onClick }: { card: Card; locale: Locale; selectedIndex: number; disabled: boolean; boosted: boolean; recommended?: boolean; onClick: () => void }) {
+  const c = copy[locale]
   return <button className={`game-card type-${card.type} ${selectedIndex >= 0 ? 'selected' : ''} ${boosted ? 'boosted' : ''}`} disabled={disabled} onClick={onClick}>
     {selectedIndex >= 0 && <span className="order-badge">{selectedIndex + 1}</span>}
     <div className="card-top"><span className="cost">{card.cost}</span><span>{typeText[card.type][locale]}</span><span className="glyph">{typeGlyph[card.type]}</span></div>
     <div className="card-art">{typeGlyph[card.type]}</div>
+    {recommended && <span className="recommended-chip">✓ {c.answersNow}</span>}
+    <small className="card-section-label">{c.cardMeans}</small>
     <h3>{card.name[locale]}</h3>
     <p>{card.statement[locale]}</p>
+    <small className="card-section-label effect-label">{c.cardDoes}</small>
     <div className="card-effect">{card.effect[locale]}</div>
-    {boosted && <span className="boost-chip">FRAME +1</span>}
+    {boosted && <span className="boost-chip">{c.framingBonus}</span>}
   </button>
 }
 
@@ -140,6 +150,10 @@ export default function App() {
   const currentResult = scoreFromTurns(scenario, turns)
   const currentTurn = Math.min(turns.length, 2)
   const currentHand = turnHands[currentTurn].map(getCard)
+  const currentIntent = scenario.intents[currentTurn]
+  const turnQuestion = locale === 'en'
+    ? ({ effect: 'Will this rule actually help students learn? Pick a card that explains why it works.', cost: 'How could a school judge and enforce this rule? Pick a card about detection, scope, or enforcement.', fairness: 'Could this rule harm students who need support? Pick a card about access, exceptions, or equal treatment.' } as const)[currentIntent]
+    : ({ effect: '對手在問：這個規則真的能讓學生學得更好嗎？選能說明「為什麼有效」的牌。', cost: '對手在問：學校要怎麼判斷和執行？選談偵測、範圍或執行方式的牌。', fairness: '對手在問：這個規則會不會傷害需要輔助的學生？選談差別待遇或正當輔助的牌。' } as const)[currentIntent]
   const retryTurn = turns.length === 3 ? findRetryTurn(turns) : 0
 
   if (screen === 'home') return <Shell locale={locale} onLocale={toggleLocale}>
@@ -198,12 +212,13 @@ export default function App() {
           <section className="lanes-panel">{laneOrder.map((lane) => <LaneMeter key={lane} lane={lane} locale={locale} player={currentResult.playerScores[lane]} opponent={currentResult.opponentScores[lane]} active={!complete && scenario.intents[currentTurn] === lane} />)}</section>
           <section className="arena-center">
             <div className="examiner-line"><div className="examiner-avatar">E</div><div><small>{complete ? 'FINAL ANALYSIS' : c.intent}</small><strong>{lastTurn ? lastTurn.rebuttal[locale] : `${laneText[scenario.intents[currentTurn]][locale]} — ${locale === 'en' ? 'I see the gap.' : '我看見缺口了。'}`}</strong></div></div>
+            {!complete && <div className="turn-instruction"><strong>{turnQuestion}</strong><p>{c.howToPlay}</p><div><span>{c.stepRead}</span><span>{c.stepPick}</span><span>{c.stepSend}</span></div></div>}
             <div className="argument-chain">{['claim', 'reason', 'evidence', 'warrant'].map((type) => <span key={type} className={turns.some((turn) => turn.chainTypes.includes(type as never)) ? 'filled' : ''}>{typeGlyph[type as keyof typeof typeGlyph]}<small>{typeText[type as keyof typeof typeText][locale]}</small></span>)}</div>
             {!complete && <><div className="selection-zone"><small>{c.selected}</small>{selection.length ? selection.map((id, index) => <span key={id}>{index + 1}. {getCard(id).name[locale]}</span>) : <em>{c.empty}</em>}</div><button className="commit-button" disabled={!isSelectionLegal(selection)} onClick={commitTurn}>{c.commit}</button></>}
             {complete && <button className="primary-action centered" onClick={() => setScreen('xray')}>{c.xray}<span>→</span></button>}
           </section>
         </div>
-        {!complete && <section className="hand" aria-label="Card hand">{currentHand.map((card) => { const index = selection.indexOf(card.id); const disabled = index < 0 && (selection.length >= 2 || selectionCost([...selection, card.id]) > 3); return <GameCard key={card.id} card={card} locale={locale} selectedIndex={index} disabled={disabled} boosted={scenario.boostedCards.includes(card.id)} onClick={() => chooseCard(card.id)} /> })}</section>}
+        {!complete && <section className="hand" aria-label="Card hand">{currentHand.map((card) => { const index = selection.indexOf(card.id); const disabled = index < 0 && (selection.length >= 2 || selectionCost([...selection, card.id]) > 3); return <GameCard key={card.id} card={card} locale={locale} selectedIndex={index} disabled={disabled} boosted={scenario.boostedCards.includes(card.id)} recommended={card.lanes[currentIntent] > 0} onClick={() => chooseCard(card.id)} /> })}</section>}
       </main>
     </Shell>
   }
