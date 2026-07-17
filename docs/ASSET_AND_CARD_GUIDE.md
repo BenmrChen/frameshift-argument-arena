@@ -91,17 +91,18 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 必要：
 
 - Three.js WebGL 競技場場景、透視鏡頭、燈光與陰影；
-- 原創 primitive mesh 的 The Examiner、戰場平台、五個立體槽位、環境塔與粒子；
+- 授權清楚、風格一致的 GLB 環境／建築零件，以及逐檔載入與失敗降級；
+- 原創組合的 Idea Archipelago、Argument Workshop、3D Coach Nova 與五座論證紀念物；
+- 空槽的完整 3D 建築藍圖幽影、部署成形動畫與有效連線光路；
 - 五個藍圖槽位圖示；
 - 六個卡牌類型圖示；
 - valid、candidate、empty 與 cracked 連線樣式；
 - Challenge target、Crack、repair 和 complete 狀態圖示；
 - The Examiner 頭像或剪影；
-- 一張抽象藍圖工作桌背景；
 - CSS 卡框、槽位與連線；
 - App icon、Devpost thumbnail 與影片 thumbnail。
 
-選配：
+已實作的加強項目：
 
 - 3–5 個 UI 音效；
 - 非純裝飾的部署、連線成立、Crack 與 repair 動畫。
@@ -110,7 +111,7 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 
 - Unity／原生 3D 專案或寫實 PBR 素材包；
 - 每張牌的獨立插畫；
-- 角色動畫；
+- 骨架式／動作捕捉角色動畫；
 - 卡包、稀有度、skin 或大型音樂庫；
 - 任何 AWS 服務圖示、卡面或 Card Clash 視覺素材。
 
@@ -118,7 +119,7 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 
 ### Kenney
 
-- 適合 UI、音效和簡單背景；
+- 適合低面數 3D 建築、角色、機械、自然景觀、UI 與音效；
 - 個別 asset page 標示的遊戲素材通常為 CC0，下載時仍須再次確認；
 - 即使 attribution 非必要，也保留來源紀錄。
 
@@ -166,15 +167,15 @@ file,title,author,source_url,license,downloaded_at,modified
 
 ## 9. 美術方向
 
-採用「sunny learning playground」而不是中世紀戰鬥、暗色賽博科技或 AWS 品牌風格：
+採用「playable miniature academy」而不是中世紀戰鬥、暗色賽博科技或 AWS 品牌風格：
 
-- 白天天空、浮島、草地、雲朵、彩虹與奶油白卡片；
+- 白天天空、群島、草地、雲朵、學院廣場與玩具材質；
 - 天空藍、草綠、陽光黃、珊瑚橘與葡萄紫作為槽位 accents，錯誤紅只做短暫提醒；
-- The Examiner 在玩家介面化身 Coach Nova：圓滾滾、有表情、像可靠的學習夥伴；
-- 卡片與面板使用粗圓角、柔和陰影和大字，避免黑色玻璃、細密線框與多層科技儀表；
+- The Examiner 在玩家介面化身 3D Coach Nova：有明確場內位置、漂浮呼吸與提問反應，像可靠的學習夥伴；
+- 卡片與 HUD 使用玩具式厚框、位移陰影和大字，避免大面積白色文件面板、黑色玻璃與細密科技儀表；
 - 動畫以輕量彈跳、漂浮和連線回饋表現部署、提問與修復的因果；
 - 英文與繁中都必須在卡面與槽位上高可讀。
 
-目前 WebGL 場景全部由 `src/Arena3D.tsx` 的原創幾何 mesh 與程式材質生成，包括 Coach Nova、浮島、雲、彩虹、樹、積木槽與粒子。外部模型是選配；若後續加入，必須存入 `public/assets/original/` 或對應授權資料夾並記錄授權。DOM 槽位仍是互動與可存取性的唯一權威層。
+目前 WebGL 場景由 `src/Arena3D.tsx` 的原創構圖、幾何、材質和 Kenney CC0 GLB 零件共同生成。Nature Kit、Fantasy Town Kit、Space Kit 與 Prototype Kit 的選定模型存於 `public/assets/kenney/`，原始授權檔隨包保存並記錄在 `docs/asset-manifest.csv`。五座論證紀念物是 FrameShift 的原創模型組合，不是素材包中的單一成品。DOM 槽位仍是互動與可存取性的唯一權威層。
 
 若使用 AI 生成插畫，只生成無文字圖像。卡名、規則、任務語意、槽位和連線狀態永遠由 HTML 疊加。
