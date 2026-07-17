@@ -2,7 +2,7 @@
 
 狀態：`In progress` — Phase 1 可玩垂直切片已實作，competition-ready 驗收尚未完成
 
-最後更新：2026-07-17
+最後更新：2026-07-18
 
 ## 1. 產品定義
 
@@ -26,9 +26,9 @@
 
 ### 現行實作聲明
 
-- 已實作：完整六段流程、兩條藍圖、16 張卡、三回合 deterministic engine、3D Home／Preview／Build／X-ray、英文與繁中 framing；
-- 部分實作：完整旅程雙語、Repair 前後比較、Crack 位置提示、responsive／accessibility rescue；
-- 尚未通過：真實 GPT-5.6 玩家功能、`scope`／`relation` 連線、公開部署、首次玩家與五分鐘成效；
+- 已實作：完整六段 3D 流程、兩條立場相符的藍圖、16 張卡、三回合 deterministic engine、Challenge 重新評估、Repair 前後比較、Crack 錨點、英文／繁中完整成功旅程、server-only GPT-5.6 教練 gateway 與 fallback；
+- 部分實作：responsive／accessibility rescue（缺 WebGL hard failure、modal focus restore 與低階實機）、GPT production evidence；
+- 尚未通過：`scope`／`relation` 連線、公開部署、真實 authenticated GPT response、首次玩家與五分鐘成效；
 - 本文件後續段落描述的是 Approved target。只有在第 11 節對應 acceptance 有程式與證據時，才算 Shipped。
 
 ### 設計參考與邊界
@@ -80,7 +80,7 @@
 
 立場在繼續前單獨選擇。系統從上述選擇產生明確任務卡和一張對應的論證藍圖。
 
-成功判準會直接寫入任務命題並影響藍圖偏好 tags，確保玩家的 framing 選擇不是只有按鈕狀態變化。
+成功判準會直接寫入任務命題、藍圖偏好 tags 與第三回合補強卡；立場會切換可玩路線、主要 Claim、手牌與 Challenge。這些後果有內容測試，framing 不只是按鈕狀態變化。
 
 ### 藍圖路線
 
@@ -186,15 +186,15 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 
 ### GPT-5.6
 
-1. `frame_analysis`：找出模糊處、隱藏假設、利害關係人與可行 framing；
-2. `blueprint_brief`：將已驗證的藍圖資料轉成玩家看得懂的任務簡報；
-3. `adaptive_challenge`：根據當前槽位、連線與 framing 生成針對性質疑；
-4. `argument_xray`：引用 event log，解釋一條有效連線、一個 Crack 與最小修復目標；
-5. `repair_comparison`：解釋替換前後為什麼改變藍圖結果。
+現行 gateway 只開放三種 explanation-only task：
 
-所有回應使用版本化 Structured Outputs，通過 runtime validation 後才能顯示。
+1. `mission-brief`：將已驗證的 framing／Blueprint 快照轉成玩家看得懂的任務簡報；
+2. `argument-xray`：解釋 deterministic review 的最強連線、Crack 與下一步；
+3. `repair-coaching`：只比較 engine 提供的 before／after 狀態，說明替換為何有效或無效。
 
-> 現況差異：策展 fallback 已存在；server gateway 與玩家可見的 GPT 回應仍在實作。完成前不得在對外文案中聲稱 live AI 已上線。
+所有回應使用版本化 Structured Outputs，通過 runtime validation 後才能顯示。`frame_analysis` 與 `adaptive_challenge` 是後續可評估能力，不屬於目前 shipped contract，避免模型創造規則或替玩家完成校準。
+
+> 現況差異：server gateway、玩家 UI、contract tests 與 deterministic fallback 已完成；尚未在最終公開環境保存 authenticated GPT-5.6 response ID。完成該證據前，只能聲稱「整合已實作並通過模擬／fallback 驗證」，不能聲稱 production live AI 已驗證。
 
 ### Deterministic rules engine
 
@@ -249,7 +249,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 - Coach 提問、回合、3 Focus、連線分數、兩格建造佇列與四張手牌固定在畫面邊緣；
 - 部署前預覽合法槽位與將產生的連線；
 - The Examiner 的明確 Challenge 與目標；
-- 部署回合後以玩家／對手攻防碰撞、HIT／BLOCK 和數值變化呈現結算；
+- 部署回合後以合作式「成功連接／還需加固」、連線與 Crack 變化呈現結算，不把 Nova 包裝成敵人；
 - Crack 必須出現在被攻擊的具體槽位或連線上；
 - 卡牌詳情可點擊或觸控，不依賴 hover。
 
@@ -296,7 +296,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 - AI output 無法修改受保護規則欄位；
 - Evidence 卡不顯示無來源數字；
 - AI 失敗時使用 fallback 且不中斷遊戲；
-- 新玩家不需開發者說明即可完成第一次部署；
+- 新玩家不需開發者說明即可完成第一次部署。（尚缺外部證據）
 - 有公開可測試網址。（missing）
 
 ## 12. 舊版實作轉換結果

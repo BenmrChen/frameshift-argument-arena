@@ -14,3 +14,15 @@ FrameShift 的遊戲規則、世界構圖、論證紀念物組合、UI、文案�
 下載日期：2026-07-17。每個素材包附帶的原始 `License.txt` 保存在 `public/assets/kenney/<pack>/`；逐包紀錄見 `docs/asset-manifest.csv`。
 
 FrameShift 不使用 AWS 服務圖示、Card Clash 卡面、角色、關卡、商標或其他 AWS 美術素材。AWS Card Clash 僅作為「模型化世界、場景內棋盤、邊緣 HUD、卡牌部署」的產品結構參考。
+
+## Typography
+
+The web build requests the following Google Fonts from `fonts.googleapis.com`; each is distributed under the SIL Open Font License 1.1. The CSS includes system fallbacks so the deterministic game remains usable if the font request is unavailable.
+
+| Font | Source | License | Use |
+| --- | --- | --- | --- |
+| Fredoka | [Google Fonts](https://fonts.google.com/specimen/Fredoka) | SIL OFL 1.1 | friendly display headings and game labels |
+| Nunito / Nunito Sans | [Nunito](https://fonts.google.com/specimen/Nunito), [Nunito Sans](https://fonts.google.com/specimen/Nunito+Sans) | SIL OFL 1.1 | interface and body copy |
+| DM Mono | [Google Fonts](https://fonts.google.com/specimen/DM+Mono) | SIL OFL 1.1 | compact mission telemetry |
+
+This is a third-party runtime request. Self-hosting the font files remains an optional post-submission hardening task; it is not described as an offline asset.

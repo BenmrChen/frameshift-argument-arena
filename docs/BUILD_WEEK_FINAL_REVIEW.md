@@ -1,17 +1,19 @@
 # FrameShift Build Week 最終審查
 
 狀態：`In progress`  
-審查日期：2026-07-17  
+審查日期：2026-07-18
 Source of truth：本文件記錄競賽就緒度；產品行為以 `PRODUCT_SPEC.md` 為準，執行順序以 `ROADMAP.md` 與根目錄 `TODOS.md` 為準。
 
 ## 結論
 
-FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂直切片，但**尚未 competition-ready**。目前最有價值的基礎是原創 3D 世界、deterministic 論證規則、四步 framing 與可離線完成的完整流程。最可能拉低評分的不是素材量，而是以下四個閉環尚未被完整證明：
+FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升為一個完整、明亮、雙語的 3D 教育遊戲：Repair 會重新評估原 Challenge 並保存結果、選牌與非法部署有白話回饋、Crack 錨定具體模組／連線、GPT-5.6 教練 gateway 有嚴格權限邊界，英文與繁中旅程都有瀏覽器證據。
 
-1. GPT-5.6 尚未成為玩家看得見、可在 demo 中解釋的產品能力；
-2. Repair 沒有可靠地重算 Challenge，回到 X-ray 還會顯示修復前結果；
-3. 規格宣稱 `tag + scope + relation`，實作目前只有 shared tags；
-4. 公開部署、首次玩家測試、英文提交材料與三分鐘有聲影片仍沒有外部證據。
+專案仍**尚未 competition-ready**，因為最後剩下的是不能由本機程式碼假裝完成的外部 gate：
+
+1. gateway 已完成，但尚未在最終公開環境以真實 `OPENAI_API_KEY` 保存一次成功 response ID；
+2. 規格的 `scope + relation` 仍是 approved target，現行引擎只有 shared semantic tags；
+3. 尚無公開 HTTPS URL 與 3–5 位首次玩家的真實結果；
+4. Devpost 文案、三分鐘有聲影片、thumbnail 與 Codex `/feedback` Session ID 尚未完成。
 
 本輪的策略是保住已完成且有辨識度的核心，先修學習閉環、可理解性與競賽證據，不在截止前擴張成第二議題、帳號、多人或原生 App。
 
@@ -35,10 +37,10 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 
 | 評分面向 | 現況 | 優勢 | 主要失分點 | 提交目標 |
 | --- | --- | --- | --- | --- |
-| Technical Implementation | 6/10 | deterministic engine、單元與 E2E、Three.js 延遲載入 | GPT runtime 缺席、repair 回退、語意 schema 與 spec 不一致 | 8/10 |
-| Design & UX | 7/10 | 明亮 3D 學院、完整六段流程、雙語 framing | 小字、卡牌語意被隱藏、Crack 未錨定、Repair 像 dashboard | 8.5/10 |
-| Potential Impact | 6/10 | 明確教育問題、可視化論證結構 | 尚無首次玩家或學習結果證據 | 7.5/10 |
-| Quality of Idea | 8/10 | framing → blueprint → challenge → repair 有辨識度 | 四個 framing 選擇實際只收斂為兩套玩法 | 8.5/10 |
+| Technical Implementation | 8/10 | deterministic repair 重算、33 tests、6 E2E、server-only GPT-5.6 Structured Outputs、3D asset cache | production authenticated call、scope/relation、WebGL hard failure rescue 未驗證 | 8.5/10 |
+| Design & UX | 8.5/10 | 明亮 3D 學院、完整 3D Repair、卡牌語意、雙語全旅程、清楚錯誤與 Crack | modal focus restore、低階手機實測仍缺 | 9/10 |
+| Potential Impact | 6/10 | 明確教育問題、可視化論證結構與可比較 repair | 尚無首次玩家或學習結果證據 | 7.5/10 |
+| Quality of Idea | 8.5/10 | framing → blueprint → challenge → repair 有辨識度，立場／判準真實改變內容 | 仍只有一個策展主題 | 8.5/10 |
 
 ## 完成度矩陣
 
@@ -47,38 +49,38 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 | 能力 | 狀態 | 現有證據 | 尚缺 |
 | --- | --- | --- | --- |
 | 一個教育／AI 任務 | complete | `src/game/data.ts` | 提交前內容複核 |
-| Home → Framing → Preview → Build → X-ray → Repair | complete | `src/App.tsx`、E2E | Repair 前後比較仍需修正 |
+| Home → Framing → Preview → Build → X-ray → Repair | complete | `src/App.tsx`、6 E2E | 外部首次玩家理解證據 |
 | 四步 framing 校準 | complete | UI、E2E、雙語內容 | 外部玩家理解證據 |
-| framing 改變玩法 | partial | 兩條 Blueprint 路線 | `side`／`criterion` 對手牌、Challenge、評分的影響不足 |
+| framing 改變玩法 | complete | `side` 切換路線／牌組；`criterion` 改變命題、偏好與補強卡；content tests | 更多路線是賽後擴充 |
 | 16 張卡、6 個 Challenge、3 回合規則 | complete | data、engine、unit tests | 內容難度校正 |
 | tag／scope／relation 語意規則 | partial | shared-tag connection | `scope` 不存在；`relation` 未參與 engine |
 | Challenge 與 Rebuttal | complete | engine、tests | UI 需更清楚預告反制方式 |
-| Crack 錨定到受攻擊位置 | missing | 只有回合 overlay | 槽位／連線的持久裂痕與非顏色標示 |
-| 非法部署即時原因 | missing | engine 有英文錯誤字串 | UI 目前靜默 return；需雙語、可存取回饋 |
+| Crack 錨定到受攻擊位置 | complete | slot／connection marker、圖示、文字、E2E | — |
+| 非法部署即時原因 | complete | typed reason code、雙語 `aria-live`、E2E | — |
 | X-ray 與 deterministic Mastery | complete | engine、UI | GPT 解釋與 evidence 方法欄位 |
-| Repair 正確重算與前後比較 | partial | 可替換一張卡 | Challenge 重算、X-ray 保存 repaired board、前後原因 |
+| Repair 正確重算與前後比較 | complete | `reevaluateChallenges`、before/after comparison、返回 X-ray E2E | — |
 | 明亮 3D 主選單／Preview／Build／X-ray | complete | Three.js、GLB、視覺證據 | loading rescue、低階裝置量測 |
-| 3D Repair Duel | missing | Repair 為 2D 選單 | 延續同一模型世界與修復動畫 |
-| 全旅程繁中／英文切換 | partial | framing 完整 | Preview、Build、X-ray、Repair 尚有硬編碼英文 |
-| 桌面、手機橫向、鍵盤、reduced motion | partial | E2E 有覆蓋 | safe-area、焦點 trap／restore、較大輔助文字 |
-| GPT-5.6 server gateway | missing | 只有策展 fallback | Structured Output、timeout、runtime validation、可見 UI |
+| 3D Repair Duel | complete | 同一 Argument Workshop、比較面板、repair cards、desktop／phone screenshot | — |
+| 全旅程繁中／英文切換 | complete | 中文成功全旅程、reload persistence、英文 E2E | — |
+| 桌面、手機橫向、鍵盤、reduced motion | partial | E2E、safe-area、可讀字級、非顏色狀態 | modal focus trap／restore、低階實機 |
+| GPT-5.6 server gateway | partial | Responses API、GPT-5.6 Structured Outputs、13 tests、可見 fallback UI | 公開環境真實成功 call 與 response ID |
 | 公開 demo URL | missing | 本機可運作 | 部署與 smoke test |
 | 3–5 位首次玩家測試 | missing | 無外部資料 | 首次部署時間、完成率、連線理解、repair 改善 |
-| 英文 README／Devpost／有聲影片／Session ID | missing | 中文文件與 repository 存在 | 完整提交包 |
+| 英文 README／Devpost／有聲影片／Session ID | partial | 英文 README／setup／architecture 已完成 | Devpost、影片、thumbnail、Session ID |
 | 素材來源與授權 | complete | `CREDITS.md`、manifest、licenses | 提交文案引用 |
 
 ## P0：截止前必須完成
 
-### P0-1 — 關閉 Repair 學習閉環
+### P0-1 — 關閉 Repair 學習閉環（完成）
 
 - 每次替換後，按原 Challenge 與原戰術行動重新計算 answered／Crack；
 - X-ray 必須顯示 repaired board，不能返回舊的 `turns` review；
 - 顯示 before／after 卡片、有效連線、Crack、Mastery 與一句原因；
 - 補單元與 E2E：修正 Evidence 後，對應 Crack 必須消失且返回 X-ray 不回退。
 
-完成證據：unit、E2E、修復前後截圖。
+完成證據：`523ac18`、`855ed3f`；33/33 unit／contract tests、Repair E2E、desktop／phone 修復前後截圖。錯誤 Evidence 會由 64 分、1 Crack 修復為 94 分、0 Crack，返回 X-ray 不回退。
 
-### P0-2 — 讓核心規則能被玩家理解
+### P0-2 — 讓核心規則能被玩家理解（完成）
 
 - 卡牌 statement／effect 不可在主要桌面 viewport 完全消失；
 - 選中卡牌時顯示「Nova 掃描」：內容、用途、可放位置、預計建立的連線；
@@ -86,9 +88,9 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 - 每個 Crack 錨定到具體 slot 或 connection，圖示與文字不能只靠紅色；
 - 將繁中流程殘留的英文 HUD 與結果文字全部移入 locale dictionary。
 
-完成證據：桌面／1080×1080／手機橫向截圖與 locale E2E。
+完成證據：`855ed3f`；桌面／1080×1080／手機橫向截圖，非法 Claim → Evidence E2E，完整繁中成功旅程與語言 reload E2E。
 
-### P0-3 — 做出可展示的 GPT-5.6 wow moment
+### P0-3 — 做出可展示的 GPT-5.6 wow moment（程式完成；production 證據待補）
 
 - server-side gateway，API key 不進 browser；
 - 使用 Responses API 與 Structured Outputs；
@@ -97,9 +99,9 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 - timeout、refusal、invalid output、無 key、offline 全部回到策展 fallback，主流程不可中斷；
 - demo 至少清楚展示一次「同一份規則結果，GPT 依玩家 framing 解釋最強連線與最小修復」。
 
-完成證據：API contract tests、fallback E2E、README 架構與實際 demo。
+完成證據：`9f305b0`；13 個 API contract／client／gateway tests、fallback E2E、README 架構與可見 Coach Nova UI。尚缺：在公開環境保存一次真實 GPT-5.6 response ID，並在 demo 同時展示成功與 fallback。
 
-### P0-4 — 公開與驗證
+### P0-4 — 公開與驗證（未完成）
 
 - 部署公開 HTTPS URL；
 - 無登入完成完整流程，桌面與手機至少各一次 smoke test；
@@ -109,7 +111,7 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 
 完成證據：URL、日期化測試表、問題與修正 commit。
 
-### P0-5 — 提交包
+### P0-5 — 提交包（README 完成；其餘未完成）
 
 - README 增加英文摘要、setup、architecture、GPT-5.6、Codex、fallback、license 與 Build Week change log；
 - 錄製不超過 3:00 的公開 YouTube voiceover demo；
@@ -118,14 +120,25 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 - 從主要 Codex task 執行 `/feedback` 並保存 Session ID；
 - 截止前至少預留一小時做無痕視窗最終驗證與提交。
 
+### 剩餘關鍵路徑
+
+| 順序 | 下一步 | 完成證據 | 是否可平行 |
+| --- | --- | --- | --- |
+| 1 | 部署公開 HTTPS build，設定 server-only key | URL、deployment SHA、真實 GPT response ID、fallback screenshot | 否；其他外部證據依賴它 |
+| 2 | 無痕桌面＋手機 smoke test | 成功與 fallback 各一局、console／network 紀錄 | 可和影片腳本平行 |
+| 3 | 3–5 位首次玩家測試 | 下方表格、三大阻塞、必要修正 commit | 可由多人平行 |
+| 4 | 只修外測前三大阻塞 | regression tests、before/after screenshot | 否；修完再錄影 |
+| 5 | 2:40 有聲 demo＋thumbnail＋Devpost 文案 | 公開 YouTube、英文提交草稿 | 可部分平行 |
+| 6 | 最終規則／授權／repo access／`/feedback` audit | checklist 全綠、Session ID | 最後執行 |
+
 ## P1：明顯提高可信度
 
 1. 真正實作 `scope` 與 `relation` schema／連線測試；若時間不足，從現行規格刪除這項「已實作」敘述並列為 after Build Week。
 2. 建立 typed `EventLog`，讓 UI、replay、GPT 解釋讀取同一份事件資料。
 3. 完成雙語 loading、WebGL failure、API timeout、offline rescue，提供重試或繼續離線按鈕。
 4. Evidence 加上 method／scope，且 X-ray 能看到來源適用限制。
-5. 加上 `env(safe-area-inset-*)`、modal focus trap／restore、44px 主要觸控目標。
-6. 量測低階手機場景 ready time、GLB 請求數、bundle 與 WebGL memory；必要時合併或延遲次要模型。
+5. `safe-area` 與非顏色狀態已完成；仍需 modal focus trap／restore 與 44px 主要觸控目標 audit。
+6. GLB prototype cache 與未使用 asset pruning 已把完整旅程降為每頁 26 個模型載入；仍需量測低階手機場景 ready time、635.8 kB raw／162.8 kB gzip 3D chunk 與 WebGL memory。
 
 ## P2：賽後再做
 
@@ -140,15 +153,15 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 
 | 情境 | 玩家看見什麼 | 可執行動作 | 規則資料是否安全 | 驗證 |
 | --- | --- | --- | --- | --- |
-| 3D 載入中 | Nova 正在搭建學院＋進度／簡短提示 | 繼續等待；DOM 規則仍可讀 | 是 | E2E 延遲載入 |
-| WebGL 初始化失敗 | 雙語 2D fallback，不是空白畫布 | 繼續遊戲／重試 3D | 是 | mock context failure |
-| 無 `OPENAI_API_KEY` | 「Nova 使用離線教案」 | 繼續完整流程 | 是 | server contract test |
-| GPT timeout／offline | 已策展的 mission／X-ray／repair 文案 | 重試 AI 或繼續離線 | 是 | API + E2E |
-| GPT refusal／schema invalid | 不顯示原始模型文字 | 自動 fallback | 是 | schema tests |
+| 3D 載入中 | 雙語「Nova 正在搭建想法世界」與可見載入狀態 | 繼續等待；規則不依賴模型 | 是 | Suspense UI＋E2E |
+| WebGL 初始化失敗 | 目標是雙語 2D fallback；目前仍可能只有載入層 | 繼續遊戲／重試 3D | 規則是；視覺 rescue 未完成 | 待補 mock context failure |
+| 無 `OPENAI_API_KEY` | 「離線教練」與固定教案 | 繼續完整流程 | 是 | gateway contract＋E2E |
+| GPT timeout／offline | deterministic mission／X-ray／repair 教練 | 重試 Nova 或繼續離線 | 是 | client／gateway tests＋E2E |
+| GPT refusal／schema invalid | 不顯示原始模型文字 | 自動 fallback | 是 | 13 個 AI tests |
 | 非法部署 | 具體槽位原因與可放位置 | 選另一槽或卡片 | 是 | unit + E2E |
 | Repair 無改善 | 明確顯示哪些 Crack 未消失及原因 | 換另一張 module | 是 | unit + E2E |
 | 手機直向 | 友善旋轉提示 | 旋轉或使用簡化說明 | 是 | viewport E2E |
-| 重整頁面 | MVP 可從頭開始；不可宣稱已保存 | 重新開始 | 是 | 文件一致性 |
+| 重整頁面 | 任務從頭開始，但所選語言會保存 | 重新開始 | 是 | locale reload E2E |
 
 ## First-player 測試表
 
@@ -185,4 +198,3 @@ FrameShift 已經是一個能從 Home 玩到 Repair 的明亮 3D 教育遊戲垂
 - 公開有聲 demo ≤ 3:00；
 - Devpost、repository access、授權與 `/feedback` Session ID 已完成；
 - 至少 3 位首次玩家的結果已如實記錄。
-

@@ -1,6 +1,6 @@
 # FrameShift: Argument Architect
 
-> Build Week status: playable 3D vertical slice; final competition-readiness work is in progress. Public deployment, first-player evidence, and the final submission video are not complete yet.
+> Build Week status: the bilingual 3D product, deterministic repair loop, guarded GPT-5.6 gateway, and automated journeys are implemented. Public deployment, an authenticated production GPT call, first-player evidence, and the final submission video are not complete yet.
 
 **Build the argument. Grow every idea.**
 
@@ -8,12 +8,12 @@
 
 FrameShift is a short, replayable argument-building game for the OpenAI Build Week Education category. Players first turn a vague opinion into a precise mission, then construct a Claim → Reason → Evidence → Warrant blueprint, survive visible challenges, inspect structural cracks, and repair the weakest part of their argument.
 
-The game combines a bright, original Three.js learning world with a deterministic TypeScript rules engine. GPT-5.6 is being integrated as a server-side Coach Nova explanation layer: it can personalize mission briefs, X-ray feedback, and repair coaching, but it can never change card legality, connections, cracks, mastery, or completion. The complete game remains playable through curated fallback content when the model, network, or API key is unavailable.
+The game combines a bright, original Three.js learning world with a deterministic TypeScript rules engine. GPT-5.6 is implemented as a server-side Coach Nova explanation layer: it can personalize mission briefs, X-ray feedback, and repair coaching, but it can never change card legality, connections, cracks, mastery, or completion. The complete game remains playable through curated fallback content when the model, network, or API key is unavailable.
 
 Current evidence:
 
 - Playable Home → Calibration → Blueprint Preview → three-round Build → Argument X-ray → Repair journey;
-- two framing routes, 16 curated bilingual cards, six challenges, deterministic scoring, unit tests, and Playwright flows;
+- two position-aware framing routes, 16 curated bilingual cards, six challenges, deterministic scoring, 33 unit/contract tests, and six Playwright journeys;
 - original model-first 3D academy using locally hosted CC0 assets with recorded provenance;
 - responsive desktop and phone-landscape interaction, click, drag-and-drop, keyboard focus, and reduced-motion support;
 - remaining submission blockers and their evidence gates are tracked in [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md) and [`TODOS.md`](TODOS.md).
@@ -26,24 +26,24 @@ FrameShift 是一款為 OpenAI Build Week Education 類別設計、以五分鐘�
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
 - 四關式 Framing 校準站：一次只解一個問題，依序鎖定行為、場景、勝利條件與立場，清晰度達到 4/4 才能生成藍圖；
-- 每個 framing 選項都顯示具體例子、規則後果與 Nova 回饋，任務句會隨答案逐步成形；framing 已完整雙語，其餘旅程仍在清除硬編碼英文；
+- 每個 framing 選項都顯示具體例子、規則後果與 Nova 回饋，任務句會隨答案逐步成形；完整成功旅程已通過英文與繁中 E2E，中文偏好會在重新整理後保留；
 - 模型驅動的 Three.js Idea Archipelago 與 Argument Workshop：透視鏡頭、即時光影、3D Coach Nova、五座可建造論證紀念物、不透明施工模型與邊緣 HUD；
 - 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
-- 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
+- 兩條會依行為、場景與立場改變必要槽位、手牌與 Challenge 順序的 framing 路線，判準也會改變偏好標籤與後期補強卡；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
 - deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；
 - 點擊選槽與 drag-and-drop、鍵盤焦點、reduced motion、Web Audio 回饋與靜音；
-- 英文預設、繁體中文切換、桌機與手機橫向響應式介面；完整旅程本地化目前標記為 partial；
+- 英文／繁體中文切換、語言偏好保存、桌機與手機橫向響應式介面；
 - 有來源與限制說明的 Evidence 卡，以及完全離線可玩的策展 fallback。
 
 產品只參考 AWS Card Clash「選擇方案、將正確卡牌放入缺口、完成結構」的互動學習循環，不複製 AWS 的服務、卡牌、關卡、美術或數值。FrameShift 的自有機制是 framing、論證藍圖、語意連線、公開 Challenge、Crack 與引導式 repair。
 
 ## Setup and local development / 本機執行
 
-需要近期 Node.js 與 npm。
+需要 Node.js 20.19+ 與 npm。依賴版本已固定，請使用 lockfile 安裝：
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -56,7 +56,7 @@ npm run build
 npm run test:e2e
 ```
 
-The deterministic fixture path needs no account, network request, or sample-data import. A live GPT request requires a server-side `OPENAI_API_KEY`; never expose that key through a `VITE_` environment variable or browser code. See the AI section below for fallback behavior.
+The deterministic fixture path needs no account, network request, or sample-data import. `npm run dev` is enough to exercise that fallback. A live GPT request requires a server-side `OPENAI_API_KEY`; never expose that key through a `VITE_` environment variable or browser code. Copy `.env.example` to the server environment, set the key, and run through the configured Vercel function (`api/coach.ts`) or deploy with `vercel.json`.
 
 ## 架構
 
@@ -65,6 +65,8 @@ The deterministic fixture path needs no account, network request, or sample-data
 - `src/game/data.ts`：兩張 Blueprint、16 張固定卡、Challenge、三回合手牌與來源資料。
 - `src/game/engine.ts`：純函式 deterministic 規則；UI 或未來 AI 都不能覆寫合法性與結果。
 - `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。
+- `src/ai/`：版本化 request/response schema、sanitized snapshot、browser client、deterministic fallback 與 contract tests。
+- `api/coach.ts`：server-only OpenAI Responses API gateway、GPT-5.6 Structured Outputs、timeout／refusal／rate-limit／schema rescue。
 - `e2e/game-flow.spec.ts`：完整成功、裂痕修復、四關 framing、繁中本地化、鍵盤操作，以及 1080×1080 與手機橫向流程。
 - `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
 - `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
@@ -78,7 +80,9 @@ FrameShift separates adjudication from explanation:
 - the OpenAI API is called from a server-side gateway; the API key is never shipped to the browser;
 - timeout, refusal, invalid schema, rate limit, offline, and missing-key states fall back to curated copy without interrupting the game.
 
-The live GPT path is currently being finalized. Until its contract tests and visible UI pass, the project must be described as using the deterministic curated fallback—not as a shipped live-AI product.
+The gateway, schemas, protected-field boundary, visible Coach Nova states, and fallback paths are implemented and contract-tested. This repository still lacks evidence of an authenticated call from the final public deployment, so it must not yet be described as a verified production live-AI deployment.
+
+Implementation references: [GPT-5.6 model](https://developers.openai.com/api/docs/models/gpt-5.6) and [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
 Codex was used for product and engineering review, the argument-game pivot, deterministic rules and tests, the original 3D interaction layer, localization and responsive QA, asset/license tracing, and this final Build Week readiness audit. The submission will include the primary Codex task `/feedback` Session ID after the final public build is verified.
 
@@ -94,12 +98,13 @@ The repository history documents the Build Week work: the initial no-AI vertical
 2. [`docs/ROADMAP.md`](docs/ROADMAP.md)：提交前與賽後開發順序。
 3. [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md)：競賽完成度、官方 gate、風險與首次玩家證據。
 4. [`docs/SPEC_AUTHORING_GUIDE.md`](docs/SPEC_AUTHORING_GUIDE.md)：如何撰寫、審查、驗收與維護 spec。
-5. [`TODOS.md`](TODOS.md)：依 P0／P1／P2 排序的可執行工作。
-6. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡牌、藍圖、內容權責與素材規範。
-7. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：平台、可存取性、隱私與發布要求。
-8. [`DESIGN.md`](DESIGN.md)：模型、構圖、色彩、字體、動態與視覺驗收規格。
-9. [`CREDITS.md`](CREDITS.md)：第三方 3D 素材來源與授權。
-10. [`CODEX.md`](CODEX.md)：與程式同步的工程記憶。
+5. [`docs/SUBMISSION_RUNBOOK.md`](docs/SUBMISSION_RUNBOOK.md)：部署、外測、2:40 有聲 demo、Devpost 與 final-hour checklist。
+6. [`TODOS.md`](TODOS.md)：依 P0／P1／P2 排序的可執行工作。
+7. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡牌、藍圖、內容權責與素材規範。
+8. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：平台、可存取性、隱私與發布要求。
+9. [`DESIGN.md`](DESIGN.md)：模型、構圖、色彩、字體、動態與視覺驗收規格。
+10. [`CREDITS.md`](CREDITS.md)：第三方 3D 與字體來源／授權。
+11. [`CODEX.md`](CODEX.md)：與程式同步的工程記憶。
 
 Third-party asset provenance and licenses are documented in [`CREDITS.md`](CREDITS.md), [`docs/asset-manifest.csv`](docs/asset-manifest.csv), and the checked-in license files. Repository code is covered by [`LICENSE`](LICENSE).
 

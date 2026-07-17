@@ -2,7 +2,7 @@
 
 狀態：Phase 1 可玩垂直切片完成；exit gate 未通過，Phase 2 competition-ready 收尾進行中
 
-最後更新：2026-07-17
+最後更新：2026-07-18
 
 ## 執行原則
 
@@ -27,7 +27,7 @@ Exit gate：
 
 ## Phase 1：無 AI 的藍圖核心（partial）
 
-**成果：** 已有一個不依賴模型、可完整玩完的論證建構垂直切片；但完整 repair comparison、`scope`／`relation`、非法部署回饋、公開部署與外部測試尚未通過，因此 Phase 1 不標記 complete。
+**成果：** 已有一個不依賴模型、可完整玩完並通過英文／繁中瀏覽器旅程的論證建構垂直切片；Repair comparison、Challenge 重算、非法部署回饋已完成。`scope`／`relation`、公開部署與外部測試尚未通過，因此 Phase 1 不標記 complete。
 
 ### 必做
 
@@ -69,13 +69,15 @@ Exit gate：
 
 **成果：** AI 讓同一套 deterministic 藍圖對玩家的 framing 產生語意反應，而不接管規則。
 
-### AI 整合（進行中）
+### AI 整合（implementation complete；production evidence pending）
 
-- `frame_analysis`、`blueprint_brief`、`adaptive_challenge`、`argument_xray` 與 `repair_comparison` Structured Outputs；
-- server-side gateway、runtime validation、timeout、retry 與策展 fallback；
+- `mission-brief`、`argument-xray` 與 `repair-coaching` 三種 explanation-only Structured Outputs 已完成；
+- server-side gateway、runtime validation、timeout、retry、refusal／rate-limit rescue 與策展 fallback 已完成；
 - AI Challenge 必須對應已存在的 challenge ID 和 target ID，不能創造新規則；
 - 可信 evidence pack 與來源限制顯示；
 - 不含多餘個資的 sanitized logs 與 request budget。
+
+尚缺：在最終公開部署設定 key，保存一次真實 GPT-5.6 成功 response ID，並以無 key／offline 狀態完成 fallback smoke test。`frame_analysis` 與 `adaptive_challenge` 已移到賽後評估，不阻擋本次提交。
 
 ### 產品打磨
 
@@ -85,6 +87,8 @@ Exit gate：
 - 完整 loading、empty、offline 與 error state；
 - 對比、鍵盤焦點、reduced motion 與觸控尺寸；
 - 穩定可錄影的 fixture mode。
+
+已完成項目包括 3D Repair Workshop、卡牌 statement／Nova Scan、Crack 錨點、雙語錯誤、語言偏好保存、safe-area、可讀字級與 GLB prototype cache。仍缺 WebGL hard failure rescue、modal focus restore 與低階實機效能證據。
 
 ### 影響證據
 
@@ -111,7 +115,7 @@ Exit gate：
 - repository setup 不需口頭說明；
 - 沒有已知 P0／P1 問題。
 
-目前 exit gate：**未通過**。詳細缺口、競賽規則與完成證據見 `BUILD_WEEK_FINAL_REVIEW.md`；可執行清單見根目錄 `TODOS.md`。
+目前 exit gate：**未通過**。Repository 內部 P0 已關閉；剩餘阻塞為 public deploy／authenticated GPT evidence／首次玩家／影片與 Devpost 提交包。詳細缺口、競賽規則與完成證據見 `BUILD_WEEK_FINAL_REVIEW.md`；可執行清單見根目錄 `TODOS.md`。
 
 ## Phase 3：只選一個額外亮點
 
