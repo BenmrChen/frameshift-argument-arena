@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -13,18 +16,21 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "three": "^0.185.1",
-    "vite": "latest"
+    "@vitejs/plugin-react": "6.0.3",
+    "openai": "6.48.0",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "three": "0.185.1",
+    "vite": "8.1.5",
+    "zod": "4.4.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "@types/three": "^0.185.1",
-    "typescript": "latest",
-    "vitest": "latest"
+    "@playwright/test": "1.61.1",
+    "@types/node": "26.1.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@types/three": "0.185.1",
+    "typescript": "7.0.2",
+    "vitest": "4.1.10"
   }
 }
