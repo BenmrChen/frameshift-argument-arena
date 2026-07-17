@@ -39,7 +39,7 @@ export const cards: Card[] = [
     effect: text('Best for a broad, learning-centered blueprint.', '適合廣泛、以學習為中心的藍圖。'),
   },
   {
-    id: 'claim-total-ban', type: 'claim', cost: 2, allowedSlots: ['claim'], tags: ['enforcement', 'blanket', 'control'], relation: 'normative',
+    id: 'claim-total-ban', type: 'claim', cost: 2, allowedSlots: ['claim'], tags: ['enforceability', 'blanket', 'control'], relation: 'normative',
     name: text('Ban Every AI Tool', '全面禁止 AI'),
     statement: text('Any student use of generative AI should be prohibited.', '學生任何生成式 AI 使用都應被禁止。'),
     effect: text('Simple, but poorly matched to scoped or fairness-focused missions.', '簡單直接，但很難連接限定範圍或公平性任務。'),
@@ -57,7 +57,7 @@ export const cards: Card[] = [
     effect: text('Connects guided use to learning outcomes.', '把受引導的用法連接到學習成果。'),
   },
   {
-    id: 'reason-detection', type: 'reason', cost: 1, allowedSlots: ['reason'], tags: ['enforcement', 'detection', 'control'], relation: 'causal',
+    id: 'reason-detection', type: 'reason', cost: 1, allowedSlots: ['reason'], tags: ['enforceability', 'detection', 'control'], relation: 'causal',
     name: text('Detection Makes Rules Easy', '偵測讓規則變簡單'),
     statement: text('Automated detectors can identify AI-written work reliably enough to enforce a ban.', '自動偵測工具足以穩定識別 AI 作品並執行禁令。'),
     effect: text('A tempting shortcut with a fragile evidence base.', '很誘人的捷徑，但證據基礎脆弱。'),
@@ -120,7 +120,7 @@ export const cards: Card[] = [
     effect: text('Answers an overbreadth or fairness challenge.', '回應規則過度廣泛或公平性質疑。'),
   },
   {
-    id: 'boundary-formal-only', type: 'boundary', cost: 1, allowedSlots: ['boundary'], tags: ['assessment', 'validity', 'scope'], relation: 'definition',
+    id: 'boundary-formal-only', type: 'boundary', cost: 1, allowedSlots: ['boundary'], tags: ['assessment', 'validity', 'scope', 'enforceability'], relation: 'definition',
     name: text('Limit the Rule to Assessment', '把規則限定在評量'),
     statement: text('Apply the restriction to formal assessment, not practice, brainstorming, or feedback.', '限制只適用於正式評量，不包含練習、腦力激盪與回饋。'),
     effect: text('Narrows the claim so it can survive edge cases.', '縮小主張範圍，讓它能承受例外。'),
@@ -132,7 +132,7 @@ export const cards: Card[] = [
     effect: text('Counters the overbreadth challenge this turn.', '回應當回合的過度廣泛質疑。'),
   },
   {
-    id: 'rebuttal-detection', type: 'rebuttal', cost: 2, allowedSlots: [], tags: ['enforcement', 'validity', 'counter'], relation: 'counter', counters: ['narrow-evidence'],
+    id: 'rebuttal-detection', type: 'rebuttal', cost: 2, allowedSlots: [], tags: ['enforceability', 'validity', 'counter'], relation: 'counter', counters: ['narrow-evidence'],
     name: text('Detection Is Not Proof', '偵測不等於證明'),
     statement: text('A detector score cannot carry the full burden of proving misconduct.', '偵測分數無法單獨承擔證明不當行為的責任。'),
     effect: text('Counters an evidence-quality challenge this turn.', '回應當回合的證據品質質疑。'),
@@ -144,7 +144,7 @@ export const challenges: Challenge[] = [
   { id: 'narrow-evidence', target: 'reason-evidence', acceptedTags: ['assessment', 'validity'], title: text('Prove the connection', '證明這個連線'), prompt: text('Does your evidence really support the reason, or only sound related?', '你的證據真的支持這個理由，還是只是聽起來相關？'), hint: text('Build a valid Reason → Evidence link, or counter the evidence challenge.', '建立有效的「理由 → 證據」連線，或反駁證據質疑。') },
   { id: 'narrow-boundary', target: 'boundary', acceptedTags: ['assessment', 'fairness', 'access'], title: text('Test the exception', '檢驗例外'), prompt: text('What about accessibility support or teacher-approved assistance?', '無障礙支援或教師核准的輔助呢？'), hint: text('Add a Boundary that protects a legitimate exception.', '加入一張保護正當例外的邊界卡。') },
   { id: 'broad-boundary', target: 'boundary', acceptedTags: ['fairness', 'guidance', 'access'], title: text('Avoid the blanket ban', '避免全面禁止'), prompt: text('Are you treating helpful guidance and full answer generation as the same thing?', '你是否把有益引導與完整代做當成同一件事？'), hint: text('Define a Boundary, or play a Rebuttal that rejects the false choice.', '定義邊界，或打出拒絕假兩難的反駁卡。') },
-  { id: 'broad-evidence', target: 'evidence', acceptedTags: ['learning', 'guidance'], title: text('Show the learning effect', '說明學習效果'), prompt: text('What supports the claim that guidance changes learning outcomes?', '什麼資訊支持「引導方式會改變學習成果」？'), hint: text('Deploy sourced Evidence tagged learning or guidance.', '部署含有學習或引導 tag 的來源證據。') },
+  { id: 'broad-evidence', target: 'evidence', acceptedTags: ['learning', 'guidance'], title: text('Show the learning effect', '說明學習效果'), prompt: text('What supports the claim that guidance changes learning outcomes?', '什麼資訊支持「引導方式會改變學習成果」？'), hint: text('Deploy sourced Evidence tagged learning or guidance.', '部署含有「學習」或「引導」標籤的來源證據。') },
   { id: 'broad-warrant', target: 'evidence-warrant', acceptedTags: ['learning', 'guidance'], title: text('Close the inference', '完成推論'), prompt: text('Why does that evidence justify your rule instead of a total ban?', '為什麼這份證據支持你的規則，而不是全面禁止？'), hint: text('Deploy a Warrant that shares the Evidence’s learning logic.', '部署一張和證據共用學習邏輯的推論卡。') },
 ]
 
@@ -163,29 +163,48 @@ const proposition = (framing: Framing): LocalizedText => {
 const narrowHands = [
   ['claim-integrity', 'reason-authorship', 'claim-total-ban', 'boundary-formal-only'],
   ['evidence-authenticity', 'warrant-measurement', 'evidence-guidance', 'rebuttal-detection'],
-  ['boundary-accessibility', 'rebuttal-false-choice', 'claim-guided-use', 'reason-guidance'],
+  ['boundary-accessibility', 'evidence-access', 'claim-guided-use', 'reason-guidance'],
 ]
 
 const broadHands = [
-  ['claim-guided-use', 'boundary-accessibility', 'claim-total-ban', 'boundary-formal-only'],
+  ['claim-guided-use', 'boundary-accessibility', 'rebuttal-false-choice', 'claim-total-ban'],
   ['reason-guidance', 'evidence-guidance', 'reason-authorship', 'evidence-authenticity'],
-  ['warrant-scaffolding', 'rebuttal-false-choice', 'warrant-convenience', 'evidence-access'],
+  ['warrant-scaffolding', 'claim-guided-use', 'warrant-convenience', 'evidence-access'],
+]
+
+// The criterion is not presentation-only: it changes the late-round recovery
+// option that the player can use to reinforce the route they selected.
+const criterionRouteCard: Record<Framing['criterion'], string> = {
+  learning: 'reason-guidance',
+  fairness: 'evidence-access',
+  enforceability: 'boundary-formal-only',
+}
+
+const routeHandsFor = (hands: string[][], criterion: Framing['criterion']) => hands.map((hand, turn) => (
+  turn === 2 ? [...hand.slice(0, 3), criterionRouteCard[criterion]] : [...hand]
+))
+
+const preferredTagsFor = (routeTags: string[], criterion: Framing['criterion']) => [
+  ...routeTags.filter((tag) => tag !== criterion),
+  criterion,
 ]
 
 export function createBlueprint(framing: Framing): Blueprint {
-  const narrow = framing.use === 'full-answer' && framing.context === 'formal-assessment'
+  // Opposing a blanket restriction always routes through fair-use guardrails so
+  // the playable Claim, challenges, and hand match the position the player chose.
+  const narrow = framing.side === 'support' && framing.use === 'full-answer' && framing.context === 'formal-assessment'
   return narrow ? {
     id: 'assessment-integrity',
     name: text('Assessment Integrity', '評量誠信藍圖'),
     description: text('A precise rule is easier to defend, but every inference must support assessment validity.', '範圍精準的規則較容易防守，但每個推論都必須回到評量效度。'),
     proposition: proposition(framing), requiredSlots: ['claim', 'reason', 'evidence', 'warrant'],
-    preferredTags: ['assessment', 'validity', framing.criterion], challengeIds: ['narrow-claim', 'narrow-evidence', 'narrow-boundary'], turnHands: narrowHands,
+    preferredTags: preferredTagsFor(['assessment', 'validity'], framing.criterion), challengeIds: ['narrow-claim', 'narrow-evidence', 'narrow-boundary'], turnHands: routeHandsFor(narrowHands, framing.criterion),
   } : {
     id: 'fair-use-guardrails',
     name: text('Fair-use Guardrails', '公平使用防護藍圖'),
     description: text('A broad mission requires an explicit boundary between harmful substitution and legitimate support.', '廣泛任務必須明確區分「有害取代」與「正當輔助」。'),
     proposition: proposition(framing), requiredSlots: ['claim', 'reason', 'evidence', 'warrant', 'boundary'],
-    preferredTags: ['learning', 'guidance', framing.criterion], challengeIds: ['broad-boundary', 'broad-evidence', 'broad-warrant'], turnHands: broadHands,
+    preferredTags: preferredTagsFor(['learning', 'guidance'], framing.criterion), challengeIds: ['broad-boundary', 'broad-evidence', 'broad-warrant'], turnHands: routeHandsFor(broadHands, framing.criterion),
   }
 }
 

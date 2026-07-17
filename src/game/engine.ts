@@ -1,5 +1,5 @@
 import { cards, getChallenge } from './data'
-import type { Blueprint, BlueprintReview, Board, Card, ConnectionResult, PlacementAction, RepairResult, SlotType, TurnResult } from './types'
+import type { ActionValidationError, Blueprint, BlueprintReview, Board, Card, ChallengeEvaluation, ConnectionResult, PlacementAction, RepairResult, SlotType, TurnResult } from './types'
 
 const connectionDefinitions: Array<Pick<ConnectionResult, 'id' | 'from' | 'to'>> = [
   { id: 'claim-reason', from: 'claim', to: 'reason' },
@@ -7,7 +7,7 @@ const connectionDefinitions: Array<Pick<ConnectionResult, 'id' | 'from' | 'to'>>
   { id: 'evidence-warrant', from: 'evidence', to: 'warrant' },
 ]
 
-const semanticTags = new Set(['assessment', 'validity', 'authorship', 'learning', 'guidance', 'fairness', 'access', 'enforcement'])
+const semanticTags = new Set(['assessment', 'validity', 'authorship', 'learning', 'guidance', 'fairness', 'access', 'enforceability'])
 
 export const getCard = (id: string): Card => {
   const card = cards.find((item) => item.id === id)
@@ -34,12 +34,12 @@ export const actionCost = (board: Board, action: PlacementAction) => {
 
 export const selectionCost = (board: Board, actions: PlacementAction[]) => actions.reduce((sum, action) => sum + actionCost(board, action), 0)
 
-export function validateAction(blueprint: Blueprint, board: Board, action: PlacementAction): string | null {
+export function validateAction(blueprint: Blueprint, board: Board, action: PlacementAction): ActionValidationError | null {
   const card = getCard(action.cardId)
-  if (card.type === 'rebuttal') return action.slot === 'tactic' ? null : 'Rebuttal cards belong in the tactic channel.'
-  if (action.slot === 'tactic') return 'Only Rebuttal cards can enter the tactic channel.'
-  if (!card.allowedSlots.includes(action.slot)) return `${card.type} cards cannot enter the ${action.slot} slot.`
-  if (!blueprint.requiredSlots.includes(action.slot) && action.slot !== 'boundary') return 'That slot is not part of this blueprint.'
+  if (card.type === 'rebuttal') return action.slot === 'tactic' ? null : 'rebuttal-needs-tactic'
+  if (action.slot === 'tactic') return 'tactic-needs-rebuttal'
+  if (!card.allowedSlots.includes(action.slot)) return 'slot-incompatible'
+  if (!blueprint.requiredSlots.includes(action.slot) && action.slot !== 'boundary') return 'slot-unavailable'
   return null
 }
 
@@ -60,7 +60,7 @@ export function applyActions(blueprint: Blueprint, board: Board, actions: Placem
   return next
 }
 
-function challengeAnswered(blueprint: Blueprint, challengeId: string, board: Board, actions: PlacementAction[]) {
+export function isChallengeAnswered(challengeId: string, board: Board, actions: PlacementAction[]) {
   const challenge = getChallenge(challengeId)
   const tactic = actions.find((action) => action.slot === 'tactic')
   if (tactic && getCard(tactic.cardId).counters?.includes(challengeId)) return true
@@ -91,8 +91,11 @@ const feedbackFor = (answered: boolean, challengeId: string) => {
 export function resolveTurn(blueprint: Blueprint, board: Board, turn: number, actions: PlacementAction[]): TurnResult {
   const challengeId = blueprint.challengeIds[turn]
   if (!challengeId) throw new Error(`No challenge for turn ${turn}`)
+  const hand = new Set(blueprint.turnHands[turn] ?? [])
+  const unexpectedCard = actions.find((action) => !hand.has(action.cardId))
+  if (unexpectedCard) throw new Error(`card-not-in-hand:${unexpectedCard.cardId}` satisfies `card-not-in-hand:${string}`)
   const nextBoard = applyActions(blueprint, board, actions)
-  const answered = challengeAnswered(blueprint, challengeId, nextBoard, actions)
+  const answered = isChallengeAnswered(challengeId, nextBoard, actions)
   return { turn, challengeId, actions, board: nextBoard, answered, crack: !answered, feedback: feedbackFor(answered, challengeId) }
 }
 
@@ -100,13 +103,14 @@ export function boardFromTurns(turns: TurnResult[]): Board {
   return turns.at(-1)?.board ?? {}
 }
 
-export function reviewBlueprint(blueprint: Blueprint, turns: TurnResult[], boardOverride?: Board): BlueprintReview {
-  const board = boardOverride ?? boardFromTurns(turns)
+type ChallengeOutcome = Pick<TurnResult, 'challengeId' | 'crack'>
+
+function calculateBlueprintReview(blueprint: Blueprint, board: Board, outcomes: ChallengeOutcome[]): BlueprintReview {
   const connections = getConnections(board)
   const validConnections = connections.filter((connection) => connection.valid).length
   const filledRequired = blueprint.requiredSlots.filter((slot) => Boolean(board[slot])).length
-  const cracks = turns.filter((turn) => turn.crack).map((turn) => turn.challengeId)
-  const answeredChallenges = turns.length - cracks.length
+  const cracks = outcomes.filter((outcome) => outcome.crack).map((outcome) => outcome.challengeId)
+  const answeredChallenges = outcomes.length - cracks.length
   const evidenceSourced = board.evidence ? Boolean(getCard(board.evidence).source) : false
   const completionPoints = Math.round((filledRequired / blueprint.requiredSlots.length) * 40)
   const connectionPoints = validConnections * 9
@@ -120,11 +124,33 @@ export function reviewBlueprint(blueprint: Blueprint, turns: TurnResult[], board
   const missingRequired = blueprint.requiredSlots.find((slot) => !board[slot])
   const invalidConnection = connections.find((connection) => !connection.valid)
   const crackedChallenge = cracks[0] ? getChallenge(cracks[0]) : null
+  const challengedConnection = crackedChallenge?.target.includes('-')
+    ? connectionDefinitions.find((connection) => connection.id === crackedChallenge.target)
+    : null
   const repairSlot = missingRequired
-    ?? (invalidConnection?.to ?? (crackedChallenge?.target.includes('-') ? 'warrant' : crackedChallenge?.target as SlotType | undefined))
+    ?? invalidConnection?.to
+    ?? challengedConnection?.to
+    ?? (crackedChallenge?.target as SlotType | undefined)
     ?? 'boundary'
 
   return { complete, mastery, filledRequired, requiredCount: blueprint.requiredSlots.length, validConnections, connections, cracks, answeredChallenges, strongestConnection, repairSlot }
+}
+
+export function reviewBlueprint(blueprint: Blueprint, turns: TurnResult[], boardOverride?: Board): BlueprintReview {
+  return calculateBlueprintReview(blueprint, boardOverride ?? boardFromTurns(turns), turns)
+}
+
+export function reevaluateChallenges(turns: TurnResult[], board: Board): ChallengeEvaluation[] {
+  return turns.map((turn) => {
+    const answered = isChallengeAnswered(turn.challengeId, board, turn.actions)
+    return {
+      turn: turn.turn,
+      challengeId: turn.challengeId,
+      answered,
+      crack: !answered,
+      feedback: feedbackFor(answered, turn.challengeId),
+    }
+  })
 }
 
 export function repairBoard(blueprint: Blueprint, turns: TurnResult[], slot: SlotType, newCardId: string): RepairResult {
@@ -132,8 +158,26 @@ export function repairBoard(blueprint: Blueprint, turns: TurnResult[], slot: Slo
   const card = getCard(newCardId)
   if (!card.allowedSlots.includes(slot)) throw new Error(`Card cannot repair ${slot}`)
   const nextBoard = { ...board, [slot]: newCardId }
-  const syntheticTurns = turns.map((turn) => ({ ...turn, crack: turn.challengeId === 'narrow-boundary' && slot === 'boundary' ? false : turn.crack }))
-  return { board: nextBoard, review: reviewBlueprint(blueprint, syntheticTurns, nextBoard), replacedCardId: board[slot], newCardId, slot }
+  const before = reviewBlueprint(blueprint, turns)
+  const challengeEvaluations = reevaluateChallenges(turns, nextBoard)
+  const after = calculateBlueprintReview(blueprint, nextBoard, challengeEvaluations)
+  const beforeCracks = new Set(before.cracks)
+  const afterCracks = new Set(after.cracks)
+
+  return {
+    board: nextBoard,
+    review: after,
+    comparison: {
+      before,
+      after,
+      challengeEvaluations,
+      resolvedCracks: before.cracks.filter((challengeId) => !afterCracks.has(challengeId)),
+      introducedCracks: after.cracks.filter((challengeId) => !beforeCracks.has(challengeId)),
+    },
+    replacedCardId: board[slot],
+    newCardId,
+    slot,
+  }
 }
 
 export function repairOptions(slot: SlotType, blueprint: Blueprint) {

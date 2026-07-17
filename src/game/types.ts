@@ -59,6 +59,13 @@ export interface PlacementAction {
   slot: SlotType | 'tactic'
 }
 
+export type ActionValidationError =
+  | 'rebuttal-needs-tactic'
+  | 'tactic-needs-rebuttal'
+  | 'slot-incompatible'
+  | 'slot-unavailable'
+  | 'card-not-in-hand'
+
 export type Board = Partial<Record<SlotType, string>>
 
 export interface ConnectionResult {
@@ -74,6 +81,14 @@ export interface TurnResult {
   challengeId: string
   actions: PlacementAction[]
   board: Board
+  answered: boolean
+  crack: boolean
+  feedback: LocalizedText
+}
+
+export interface ChallengeEvaluation {
+  turn: number
+  challengeId: string
   answered: boolean
   crack: boolean
   feedback: LocalizedText
@@ -95,6 +110,13 @@ export interface BlueprintReview {
 export interface RepairResult {
   board: Board
   review: BlueprintReview
+  comparison: {
+    before: BlueprintReview
+    after: BlueprintReview
+    challengeEvaluations: ChallengeEvaluation[]
+    resolvedCracks: string[]
+    introducedCracks: string[]
+  }
   replacedCardId?: string
   newCardId: string
   slot: SlotType

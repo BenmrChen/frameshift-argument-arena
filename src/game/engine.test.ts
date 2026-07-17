@@ -26,7 +26,7 @@ describe('deployment rules', () => {
     const legal = [{ cardId: 'claim-integrity', slot: 'claim' }, { cardId: 'reason-authorship', slot: 'reason' }] as PlacementAction[]
     expect(selectionCost(board, legal)).toBe(3)
     expect(isSelectionLegal(blueprint, board, legal)).toBe(true)
-    expect(validateAction(blueprint, board, { cardId: 'claim-integrity', slot: 'evidence' })).toContain('cannot enter')
+    expect(validateAction(blueprint, board, { cardId: 'claim-integrity', slot: 'evidence' })).toBe('slot-incompatible')
     expect(isSelectionLegal(blueprint, board, [...legal, { cardId: 'boundary-formal-only', slot: 'boundary' }])).toBe(false)
     expect(isSelectionLegal(blueprint, board, [{ cardId: 'claim-integrity', slot: 'claim' }, { cardId: 'claim-total-ban', slot: 'claim' }])).toBe(false)
   })
@@ -43,6 +43,11 @@ describe('deployment rules', () => {
     const result = resolveTurn(blueprint, {}, 0, action)
     expect(result.answered).toBe(true)
     expect(result.board).toEqual({})
+  })
+
+  it('rejects cards that are not in the current turn hand', () => {
+    const blueprint = createBlueprint(defaultFraming)
+    expect(() => resolveTurn(blueprint, {}, 0, [{ cardId: 'warrant-measurement', slot: 'warrant' }])).toThrow('card-not-in-hand')
   })
 })
 
@@ -98,15 +103,76 @@ describe('blueprint review', () => {
     expect(turn.crack).toBe(true)
   })
 
+  it('falls back to the challenged connection destination as the repair slot', () => {
+    const { blueprint, turns } = play()
+    const challengedTurns = turns.map((turn) => turn.challengeId === 'narrow-evidence'
+      ? { ...turn, answered: false, crack: true }
+      : turn)
+
+    expect(reviewBlueprint(blueprint, challengedTurns).validConnections).toBe(3)
+    expect(reviewBlueprint(blueprint, challengedTurns).repairSlot).toBe('evidence')
+  })
+
   it('repairs a weak slot and improves mastery', () => {
     const blueprint = createBlueprint(defaultFraming)
-    const first = resolveTurn(blueprint, {}, 0, [{ cardId: 'claim-integrity', slot: 'claim' }])
-    const second = resolveTurn(blueprint, first.board, 1, [{ cardId: 'reason-guidance', slot: 'reason' }, { cardId: 'evidence-authenticity', slot: 'evidence' }])
-    const third = resolveTurn(blueprint, second.board, 2, [{ cardId: 'warrant-measurement', slot: 'warrant' }])
+    const first = resolveTurn(blueprint, {}, 0, [{ cardId: 'claim-total-ban', slot: 'claim' }, { cardId: 'reason-authorship', slot: 'reason' }])
+    const second = resolveTurn(blueprint, first.board, 1, [{ cardId: 'evidence-authenticity', slot: 'evidence' }, { cardId: 'warrant-measurement', slot: 'warrant' }])
+    const third = resolveTurn(blueprint, second.board, 2, [{ cardId: 'boundary-accessibility', slot: 'boundary' }])
     const turns = [first, second, third]
     const before = reviewBlueprint(blueprint, turns)
-    const repaired = repairBoard(blueprint, turns, 'reason', 'reason-authorship')
+    const repaired = repairBoard(blueprint, turns, 'claim', 'claim-integrity')
     expect(repaired.review.mastery).toBeGreaterThan(before.mastery)
     expect(repaired.review.validConnections).toBeGreaterThan(before.validConnections)
+  })
+
+  it('re-evaluates the challenged connection against the repaired board', () => {
+    const blueprint = createBlueprint(defaultFraming)
+    const first = resolveTurn(blueprint, {}, 0, [
+      { cardId: 'claim-integrity', slot: 'claim' },
+      { cardId: 'reason-authorship', slot: 'reason' },
+    ])
+    const second = resolveTurn(blueprint, first.board, 1, [
+      { cardId: 'evidence-guidance', slot: 'evidence' },
+      { cardId: 'warrant-measurement', slot: 'warrant' },
+    ])
+    const third = resolveTurn(blueprint, second.board, 2, [
+      { cardId: 'boundary-accessibility', slot: 'boundary' },
+    ])
+
+    expect(second.crack).toBe(true)
+    const repaired = repairBoard(blueprint, [first, second, third], 'evidence', 'evidence-authenticity')
+
+    expect(repaired.review.validConnections).toBe(3)
+    expect(repaired.review.cracks).toEqual([])
+    expect(repaired.review.answeredChallenges).toBe(3)
+    expect(repaired.comparison.before.cracks).toEqual(['narrow-evidence'])
+    expect(repaired.comparison.after).toEqual(repaired.review)
+    expect(repaired.comparison.resolvedCracks).toEqual(['narrow-evidence'])
+    expect(repaired.comparison.introducedCracks).toEqual([])
+    expect(boardFromTurns([first, second, third]).evidence).toBe('evidence-guidance')
+  })
+
+  it('reports a newly introduced crack when a repair weakens the board', () => {
+    const { blueprint, turns } = play()
+    const repaired = repairBoard(blueprint, turns, 'evidence', 'evidence-guidance')
+
+    expect(repaired.comparison.before.cracks).toEqual([])
+    expect(repaired.comparison.after.cracks).toEqual(['narrow-evidence'])
+    expect(repaired.comparison.resolvedCracks).toEqual([])
+    expect(repaired.comparison.introducedCracks).toEqual(['narrow-evidence'])
+  })
+
+  it('preserves a challenge countered by the original turn tactic', () => {
+    const blueprint = createBlueprint({ ...defaultFraming, use: 'all-use', context: 'all-learning', side: 'oppose' })
+    const counteredTurn = resolveTurn(blueprint, {}, 0, [
+      { cardId: 'rebuttal-false-choice', slot: 'tactic' },
+    ])
+    const repaired = repairBoard(blueprint, [counteredTurn], 'claim', 'claim-guided-use')
+
+    expect(repaired.comparison.challengeEvaluations[0]).toMatchObject({
+      challengeId: 'broad-boundary',
+      answered: true,
+      crack: false,
+    })
   })
 })
