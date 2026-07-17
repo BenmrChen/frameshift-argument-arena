@@ -16,11 +16,11 @@
 - 每回合：四張手牌、3 Focus、最多部署兩張；替換已占槽位另加 1 Focus。
 - 結果：必要槽位、三條語意連線與 Crack 由 deterministic engine 計算；Mastery 只表達結構表現。
 - 主要玩家：14–22 歲的論證新手。
-- 實作狀態：可從競技場 Home 完成 framing、任務簡報、三回合對戰、X-ray 與 Repair；英文／繁中、桌機／手機橫向均有測試。
+- 實作狀態：可從競技場 Home 完成四關提問風暴校準、任務簡報、三回合對戰、X-ray 與 Repair；英文／繁中、桌機／手機橫向均有測試。
 
 ## Repository 結構
 
-- `src/App.tsx`：完整六段玩家流程、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
+- `src/App.tsx`：完整六段玩家流程、四關校準與清晰度、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
 - `src/Arena3D.tsx`：延遲載入的 Three.js Idea Archipelago／Argument Workshop、GLB loader、即時光影、3D Coach Nova、五座論證紀念物、不透明施工模型、鏡頭視差與部署成形動畫。
 - `src/styles.css`：model-first 遊戲構圖、玩具式 HUD／按鈕、低覆蓋模型標牌、手牌 dock、Fredoka／Nunito Sans 字體、響應式與可存取狀態。
 - `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
@@ -62,7 +62,7 @@
 
 ## 預定變更
 
-模型驅動的 3D 視覺重構已依 `DESIGN.md` 完成並通過桌機、1080×1080 與手機橫向流程。下一步優先公開部署與 3–5 位首次玩家測試，確認模型輪廓辨識、首次部署時間、卡牌可讀性、五分鐘完成率與低階裝置 GLB 載入表現；若回饋指出特定紀念物仍難辨識，只調整該模型構圖與鏡頭，不回退成大型 DOM 面板。
+四關提問風暴校準站已完成並通過桌機、1080×1080 與手機橫向流程。下一步優先公開部署與 3–5 位首次玩家測試，觀察玩家是否能在沒有口頭解說時理解四個決策、預測選擇後果並在五分鐘內完成整局；規則與 Blueprint 路由繼續維持 deterministic。
 
 ## 已完成變更
 
@@ -71,6 +71,9 @@
 - 建立 16 張雙語策展卡、6 個 Challenge、來源與限制可檢查的 Evidence；
 - 實作三回合、4 手牌、3 Focus、兩次行動、替換成本與 Rebuttal 戰術；
 - 完成 Home、Framing、Blueprint Preview、Build Table、回合結算、Argument X-ray 與 Guided Repair；
+- 將 Framing Workshop 重建為四步「提問風暴校準站」：每次只顯示一個決策，依序鎖定行為、場景、勝利條件與立場，透過四節點路線與 0/4–4/4 清晰度呈現進度；
+- 每個 framing 選項加入具體例子、規則後果與 Nova 即時回饋，底部任務句隨答案逐步成形，四步完成前 Blueprint 保持鎖定；
+- 移除繁中流程的硬編碼英文主張，Framing 的主張、選項、例子、回饋、進度與操作文字皆依 active locale 顯示；
 - 將主選單重建為全幅 3D Idea Archipelago，使用多座浮島、可辨識地標、路徑節點、3D Coach Nova、任務 ticket 與場景標籤；
 - 將 Blueprint Preview／Build Table 重建為模型優先的 Argument Workshop，規則、提問、回合、Focus、佇列與手牌只占畫面邊緣；
 - 將 Claim／Reason／Evidence／Warrant／Boundary 分別建成 Beacon Hall、Logic Workshop、Evidence Observatory、Inference Bridge 與 Guardrail Garden；空槽先顯示較小、霧面且完全不透明的施工模型，出牌後以成形動畫換成具完整材質的實體建築；
@@ -91,9 +94,9 @@
 
 - `npm run typecheck`：通過；
 - `npm test`：1 個檔案、10 個測試全部通過；
-- `npm run build`：Vite production build 成功（主程式 gzip 77.92 kB、延遲載入 Arena3D gzip 162.88 kB、CSS gzip 24.91 kB）；
-- `npm run test:e2e`：6 條流程全部通過，並直接驗證 WebGL context 與 canvas 尺寸；涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
-- 視覺檢查 `artifacts/architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
+- `npm run build`：Vite production build 成功（主程式 gzip 81.62 kB、延遲載入 Arena3D gzip 162.88 kB、CSS gzip 28.42 kB）；
+- `npm run test:e2e`：6 條流程全部通過，並直接驗證 WebGL context 與 canvas 尺寸；涵蓋四關逐步解鎖、完整繁中內容、替代 framing 路線、完整藍圖、語意裂痕與 repair、1080×1080、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
+- 視覺檢查 `artifacts/architect-calibration-zh.png`、`architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
 - 1080×1080 Preview／Build 截圖確認未建造施工模型為完全不透明，具正常深度遮擋、投影與接觸陰影；
 - 1080×1080 Preview／Build 截圖確認任務正文、Coach 提問、模型名稱、必要模組與操作文字符合桌機字級下限且未互相遮擋；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；

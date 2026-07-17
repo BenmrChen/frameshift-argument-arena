@@ -18,14 +18,28 @@ async function expectWebglArena(page: import('@playwright/test').Page) {
   expect(ready).toBe(true)
 }
 
+async function calibrateMission(page: import('@playwright/test').Page, locale: 'en' | 'zh-TW' = 'en') {
+  const choices = locale === 'en'
+    ? [/Submit a fully AI-generated answer/, /Formal assessments only/, /Show real learning/, /Build a clear guardrail/]
+    : [/提交整份 AI 生成答案/, /只限正式評量/, /看見真實學習/, /建立一條清楚護欄/]
+  const next = locale === 'en' ? /Next challenge/ : /前往下一關/
+  const generate = locale === 'en' ? /Generate blueprint/ : /生成論證藍圖/
+
+  for (const [index, choice] of choices.entries()) {
+    await page.getByRole('button', { name: choice }).click()
+    if (index < choices.length - 1) await page.getByRole('button', { name: next }).click()
+  }
+  await page.getByRole('button', { name: generate }).click()
+}
+
 async function startDefaultMission(page: import('@playwright/test').Page, capturePreview = false) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Build the argument/ })).toBeVisible()
   await expectWebglArena(page)
   if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-home.png', fullPage: true })
   await page.getByRole('button', { name: /Start mission/ }).click()
-  await expect(page.getByRole('heading', { name: 'Frame the mission' })).toBeVisible()
-  await page.getByRole('button', { name: /Generate blueprint/ }).click()
+  await expect(page.getByRole('heading', { name: 'Calibrate the mission' })).toBeVisible()
+  await calibrateMission(page)
   await expect(page.getByRole('heading', { name: 'Assessment Integrity', exact: true })).toBeVisible()
   await expectWebglArena(page)
   if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-preview.png', fullPage: true })
@@ -106,9 +120,13 @@ test('framing changes the route and required boundary module', async ({ page }) 
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
   await page.getByRole('button', { name: /Start mission/ }).click()
-  await page.getByRole('button', { name: 'Any AI use' }).click()
-  await page.getByRole('button', { name: 'All learning' }).click()
-  await page.getByRole('button', { name: 'Oppose a blanket limit' }).click()
+  await page.getByRole('button', { name: /Treat any AI use as in scope/ }).click()
+  await page.getByRole('button', { name: /Next challenge/ }).click()
+  await page.getByRole('button', { name: /All learning activities/ }).click()
+  await page.getByRole('button', { name: /Next challenge/ }).click()
+  await page.getByRole('button', { name: /Keep conditions fair/ }).click()
+  await page.getByRole('button', { name: /Next challenge/ }).click()
+  await page.getByRole('button', { name: /Reject a blanket ban/ }).click()
   await page.getByRole('button', { name: /Generate blueprint/ }).click()
   await expect(page.getByText('Fair-use Guardrails', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Boundary.*Required module/ })).toBeVisible()
@@ -124,7 +142,10 @@ test('supports Traditional Chinese and landscape phone without horizontal overfl
   await page.getByRole('button', { name: 'Change language' }).click()
   await expect(page.getByRole('heading', { name: /建造論證/ })).toBeVisible()
   await page.getByRole('button', { name: /開始任務/ }).click()
-  await expect(page.getByRole('heading', { name: '定義任務' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '校準這場任務' })).toBeVisible()
+  await expect(page.getByText('學生使用 AI，究竟在什麼情況下才算違規？')).toBeVisible()
+  await expect(page.getByText('Students who use AI are cheating.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /前往下一關/ })).toBeDisabled()
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(overflow).toBe(false)
   await page.screenshot({ path: 'artifacts/architect-phone.png', fullPage: true })
@@ -137,7 +158,11 @@ test('renders the Traditional Chinese mission arena at the reported desktop size
   await page.goto('/')
   await page.getByRole('button', { name: 'Change language' }).click()
   await page.getByRole('button', { name: /開始任務/ }).click()
-  await page.getByRole('button', { name: /生成論證藍圖/ }).click()
+  await expect(page.getByRole('heading', { name: '校準這場任務' })).toBeVisible()
+  await expect(page.getByText('Students who use AI are cheating.')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /前往下一關/ })).toBeDisabled()
+  await page.screenshot({ path: 'artifacts/architect-calibration-zh.png', fullPage: true })
+  await calibrateMission(page, 'zh-TW')
   await expect(page.getByRole('heading', { name: '評量誠信藍圖', exact: true })).toBeVisible()
   await expectWebglArena(page)
   const previewOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)

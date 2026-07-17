@@ -1,12 +1,14 @@
 # FrameShift: Argument Architect
 
-FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先把模糊意見定義成具體任務，再和 Coach Nova 將 Claim、Reason、Evidence、Warrant 與 Boundary 卡放進藍圖，透過三回合友善提問學會檢查並修復論證裂痕。
+FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先闖過四場「提問風暴」，用具體例子、選擇後果與 Nova 即時回饋把模糊意見校準成任務，再將 Claim、Reason、Evidence、Warrant 與 Boundary 卡放進藍圖，透過三回合友善提問學會檢查並修復論證裂痕。
 
 **Build the argument. Grow every idea.**
 
 ## 已完成的可玩內容
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
+- 四關式 Framing 校準站：一次只解一個問題，依序鎖定行為、場景、勝利條件與立場，清晰度達到 4/4 才能生成藍圖；
+- 每個 framing 選項都顯示具體例子、規則後果與 Nova 回饋，任務句會隨答案逐步成形，英文與繁中內容完全分流；
 - 模型驅動的 Three.js Idea Archipelago 與 Argument Workshop：透視鏡頭、即時光影、3D Coach Nova、五座可建造論證紀念物、不透明施工模型與邊緣 HUD；
 - 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
 - 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
@@ -38,12 +40,12 @@ npm run test:e2e
 
 ## 架構
 
-- `src/App.tsx`：六段玩家流程、雙語 UI、音效、拖放／點擊互動與狀態管理。
+- `src/App.tsx`：六段玩家流程、四關校準狀態、雙語 UI、音效、拖放／點擊互動與狀態管理。
 - `src/Arena3D.tsx`：延遲載入的 Three.js 場景、GLB loader、Idea Archipelago、Argument Workshop、3D Coach Nova、五座論證紀念物、不透明施工模型、即時光影與部署成形動畫；不參與規則計算。
 - `src/game/data.ts`：兩張 Blueprint、16 張固定卡、Challenge、三回合手牌與來源資料。
 - `src/game/engine.ts`：純函式 deterministic 規則；UI 或未來 AI 都不能覆寫合法性與結果。
 - `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。
-- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、替代 framing、鍵盤操作，以及 1080×1080 繁中與手機橫向流程。
+- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、四關 framing、繁中本地化、鍵盤操作，以及 1080×1080 與手機橫向流程。
 - `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
 - `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
 

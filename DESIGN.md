@@ -37,6 +37,16 @@ Never copy AWS logos, service icons, card fronts, characters, named levels, or a
 - The logo and primary action float over open sky; no large white mission panel may cover the world.
 - A compact mission ticket may use at most 28% of the viewport width.
 
+### Framing calibration
+
+- Framing is a four-beat playable calibration sequence, not a settings form or simultaneous option matrix.
+- Show one plain-language question at a time: identify the behavior, lock the context, choose the win condition, then choose the side.
+- Every choice card needs a concrete example and a consequence preview; labels alone are not enough for a first-time argument learner.
+- Coach Nova responds immediately after each lock-in, and a four-node route plus Clarity meter makes progress visible.
+- The live mission sentence evolves after every answer. Blueprint generation stays locked until all four beats are complete.
+- The incoming claim, examples, feedback, status, and buttons must all use the active locale. Never hard-code English instructional content into the Traditional Chinese path.
+- Keep the 3D Idea Archipelago visible behind the calibration layer. One active challenge panel may dominate; never return to two large document-like columns.
+
 ### Build table
 
 - The 3D board is the hero and must remain visible across at least 65% of the viewport height.
@@ -141,3 +151,5 @@ A screen fails review if any of these are true:
 - UI covers more than 35% of the active build scene;
 - the screenshot is predominantly black, gray, or white;
 - the first frame does not show a designed 3D character, landmark, or world route.
+- a framing screen presents more than one unanswered decision at the same time;
+- a localized screen contains a hard-coded instruction, claim, example, or progress label in another language.

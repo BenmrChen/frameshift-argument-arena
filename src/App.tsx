@@ -17,8 +17,11 @@ const copy = {
     heroTop: 'Build the argument.', heroBottom: 'Grow every idea.',
     intro: 'Build a bright little argument world with Coach Nova. Connect the right ideas, answer friendly challenges, and learn by playing.',
     disclosure: 'Curated evidence · deterministic rules · no live AI', how: 'How it plays',
-    frame: 'Frame the mission', frameBody: 'Choose the exact rule you want to defend. Your choices rebuild the board, hand, and opponent challenges.',
-    vague: 'Incoming statement', use: 'Regulate which use?', context: 'Where does it happen?', criterion: 'What matters most?', side: 'Your position',
+    frame: 'Calibrate the mission', frameBody: 'Clear four question storms. Each answer changes the rule, the blueprint, and the challenges waiting ahead.',
+    vague: 'Question storm intercepted', incomingTitle: 'A claim with missing pieces', incomingClaim: 'When does student AI use become misconduct?',
+    novaIntro: 'This claim is too blurry to build with. Lock down one piece at a time and I will turn it into a playable mission.',
+    clarity: 'Clarity', liveMission: 'Mission taking shape', nextCalibration: 'Next challenge', chooseOne: 'Choose one path to lock this step.', backWorld: 'Back to the archipelago',
+    use: 'Regulate which use?', context: 'Where does it happen?', criterion: 'What matters most?', side: 'Your position',
     allUse: 'Any AI use', fullAnswer: 'Full generated answer', allLearning: 'All learning', formal: 'Formal assessment',
     learning: 'Learning', fairness: 'Fairness', enforceability: 'Enforceability', support: 'Support a limit', oppose: 'Oppose a blanket limit',
     generate: 'Generate blueprint', preview: 'Mission blueprint', route: 'Blueprint route', required: 'Required modules',
@@ -40,8 +43,11 @@ const copy = {
     heroTop: '建造論證。', heroBottom: '讓想法成長。',
     intro: '和 Nova 教練一起建造明亮的論證小世界。連起正確想法、回答友善挑戰，在遊戲中自然學會思考。',
     disclosure: '策展證據・固定規則・無即時 AI', how: '遊玩方式',
-    frame: '定義任務', frameBody: '選擇你真正想防守的規則。你的選擇會重建藍圖、手牌與對手質疑。',
-    vague: '傳入的模糊主張', use: '規範哪種用法？', context: '發生在哪裡？', criterion: '最重要的判準？', side: '你的立場',
+    frame: '校準這場任務', frameBody: '闖過四場提問風暴。每個答案都會改變規則、藍圖與接下來遇到的挑戰。',
+    vague: '截獲提問風暴', incomingTitle: '一個缺少關鍵線索的主張', incomingClaim: '學生使用 AI，究竟在什麼情況下才算違規？',
+    novaIntro: '這句話太模糊，還不能拿來建造。一次鎖定一個線索，我會把它變成真正可玩的任務。',
+    clarity: '清晰度', liveMission: '任務正在成形', nextCalibration: '前往下一關', chooseOne: '選一條路，鎖定這個線索。', backWorld: '返回想法群島',
+    use: '規範哪種用法？', context: '發生在哪裡？', criterion: '最重要的判準？', side: '你的立場',
     allUse: '任何 AI 使用', fullAnswer: '完整生成答案', allLearning: '所有學習', formal: '正式評量',
     learning: '學習成效', fairness: '公平性', enforceability: '可執行性', support: '支持限制', oppose: '反對全面限制',
     generate: '生成論證藍圖', preview: '任務藍圖', route: '藍圖路線', required: '必要模組',
@@ -62,6 +68,71 @@ const copy = {
 
 const glyph: Record<Card['type'], string> = { claim: '⚑', reason: '⬡', evidence: '⌕', warrant: '⌁', boundary: '⌗', rebuttal: '↯' }
 const screenIndex: Record<Screen, number> = { home: 0, framing: 1, preview: 2, build: 3, xray: 4, repair: 5 }
+
+type CalibrationOption = {
+  value: Framing[keyof Framing]
+  icon: string
+  label: Record<Locale, string>
+  example: Record<Locale, string>
+  consequence: Record<Locale, string>
+  feedback: Record<Locale, string>
+}
+
+type CalibrationStage = {
+  key: keyof Framing
+  icon: string
+  route: Record<Locale, string>
+  title: Record<Locale, string>
+  prompt: Record<Locale, string>
+  options: CalibrationOption[]
+}
+
+const uiText = (en: string, zh: string): Record<Locale, string> => ({ en, 'zh-TW': zh })
+
+const calibrationStages: CalibrationStage[] = [
+  {
+    key: 'use', icon: '✦', route: uiText('Behavior', '找出行為'), title: uiText('What exactly did the student do?', '學生究竟做了什麼？'),
+    prompt: uiText('Choose the behavior your rule will actually judge. A narrower target is easier to explain and defend.', '先選出這條規則真正要判斷的行為。範圍越清楚，後面的論證越站得住腳。'),
+    options: [
+      { value: 'full-answer', icon: '▤', label: uiText('Submit a fully AI-generated answer', '提交整份 AI 生成答案'), example: uiText('The student turns in an answer produced end-to-end by AI.', '學生直接交出由 AI 從頭到尾完成的答案。'), consequence: uiText('Precise target · fewer false alarms', '目標精準・較少誤傷'), feedback: uiText('Good lock. You separated full substitution from ordinary learning support.', '鎖定成功。你把「整份代做」和一般學習輔助分開了。') },
+      { value: 'all-use', icon: '✺', label: uiText('Treat any AI use as in scope', '把任何 AI 使用都納入'), example: uiText('Brainstorming, grammar checks, research, and full answers all count.', '腦力激盪、改文法、查資料與整份代做全部算在內。'), consequence: uiText('Wide target · boundaries become essential', '範圍很廣・邊界變得必要'), feedback: uiText('Wide route locked. Your mission will need a strong boundary so helpful support is not misclassified.', '廣泛路線已鎖定。接下來必須建立清楚邊界，避免把有益輔助也判成違規。') },
+    ],
+  },
+  {
+    key: 'context', icon: '⌖', route: uiText('Context', '鎖定場景'), title: uiText('Where should this rule apply?', '這條規則要守住哪個場景？'),
+    prompt: uiText('The same AI behavior can mean different things in an exam, a draft, or a practice discussion.', '同一種 AI 行為，發生在考試、草稿或練習討論時，意義可能完全不同。'),
+    options: [
+      { value: 'formal-assessment', icon: '◆', label: uiText('Formal assessments only', '只限正式評量'), example: uiText('Exams, graded assignments, and work used to certify ability.', '考試、計分作業，以及用來證明能力的成果。'), consequence: uiText('Clear arena · validity matters most', '場景清楚・評量效度優先'), feedback: uiText('The arena is clear. Your cards can now test whether the work really reflects the learner’s ability.', '場景已鎖定。你的卡牌現在可以檢驗成果是否真正反映學生能力。') },
+      { value: 'all-learning', icon: '∞', label: uiText('All learning activities', '所有學習活動'), example: uiText('Practice, discussion, drafting, feedback, and assessment.', '練習、討論、草稿、回饋與正式評量全部包含。'), consequence: uiText('Large arena · exceptions matter more', '場景很大・例外更加重要'), feedback: uiText('Large arena locked. The blueprint will demand explicit exceptions for guided and accessible support.', '大型場景已鎖定。藍圖會要求你明確保護教師引導與無障礙輔助。') },
+    ],
+  },
+  {
+    key: 'criterion', icon: '★', route: uiText('Win condition', '選擇勝利條件'), title: uiText('What must a good rule protect first?', '一條好規則最優先要保護什麼？'),
+    prompt: uiText('This becomes your win condition. Later evidence and reasoning must connect back to it.', '這會成為你的勝利條件。之後的證據與推論，都必須連回這個目標。'),
+    options: [
+      { value: 'learning', icon: '↗', label: uiText('Show real learning', '看見真實學習'), example: uiText('The result should reveal what the student can actually do.', '成果應該反映學生真正具備的能力。'), consequence: uiText('Win by protecting learning outcomes', '以守住學習成效取勝'), feedback: uiText('Learning is now the win condition. Weak links that do not explain learning will crack.', '「學習成效」已成為勝利條件。無法說明學習的薄弱連線將會裂開。') },
+      { value: 'fairness', icon: '⚖', label: uiText('Keep conditions fair', '維持公平條件'), example: uiText('Students should face comparable expectations and access to support.', '學生面對的要求與可取得的支援應該可比較。'), consequence: uiText('Win by explaining equal treatment', '以說清楚公平待遇取勝'), feedback: uiText('Fairness is locked. Your argument must now explain who gains access, who bears the burden, and why.', '「公平性」已鎖定。你的論證必須說清楚誰能取得支援、誰承擔成本，以及為什麼。') },
+      { value: 'enforceability', icon: '✓', label: uiText('Make the rule enforceable', '讓規則能夠執行'), example: uiText('Teachers can identify, explain, and apply the rule consistently.', '老師能辨認、說明，並一致地執行這條規則。'), consequence: uiText('Win with a rule people can use', '以真正能使用的規則取勝'), feedback: uiText('Enforceability is locked. Vague claims and impossible detection burdens will be stress-tested.', '「可執行性」已鎖定。模糊主張與不可能達成的偵測要求會受到壓力測試。') },
+    ],
+  },
+  {
+    key: 'side', icon: '⚑', route: uiText('Your side', '決定立場'), title: uiText('What are you building?', '你要建造哪一種規則？'),
+    prompt: uiText('There is no hidden correct answer. Pick the position you want to defend, then the game will test whether it holds together.', '這裡沒有藏起來的標準答案。選擇你想防守的立場，遊戲會檢驗它是否真的連得起來。'),
+    options: [
+      { value: 'support', icon: '▰', label: uiText('Build a clear guardrail', '建立一條清楚護欄'), example: uiText('Support a restriction inside the behavior and context you selected.', '支持在你選定的行為與場景中設下限制。'), consequence: uiText('Defend a focused restriction', '防守一條聚焦限制'), feedback: uiText('Guardrail route ready. The blueprint will ask whether your restriction is justified, connected, and fair to exceptions.', '護欄路線已就緒。藍圖會檢驗這項限制是否合理、連得起來，也有照顧正當例外。') },
+      { value: 'oppose', icon: '↔', label: uiText('Reject a blanket ban', '拒絕全面禁止'), example: uiText('Oppose treating every AI-supported learning action as misconduct.', '反對把所有 AI 輔助學習行為都視為違規。'), consequence: uiText('Defend useful support with boundaries', '用清楚邊界保護有益輔助'), feedback: uiText('Fair-use route ready. The blueprint will test whether you can separate legitimate support from harmful substitution.', '公平使用路線已就緒。藍圖會檢驗你能否把正當輔助與有害取代清楚分開。') },
+    ],
+  },
+]
+
+function calibrationSummary(locale: Locale, framing: Framing, completed: number, proposition: string) {
+  const selected = (key: keyof Framing) => calibrationStages.find((stage) => stage.key === key)?.options.find((option) => option.value === framing[key])?.label[locale] ?? ''
+  if (completed === 0) return locale === 'en' ? 'Mission unresolved. First, identify the behavior you actually want to judge.' : '任務尚未成形。先找出你真正要判斷的行為。'
+  if (completed === 1) return locale === 'en' ? `Behavior locked: ${selected('use')}. Now locate the arena.` : `行為已鎖定：「${selected('use')}」。下一步找出它發生的場景。`
+  if (completed === 2) return locale === 'en' ? `${selected('use')} will be judged within ${selected('context')}.` : `規則將在「${selected('context')}」中判斷「${selected('use')}」。`
+  if (completed === 3) return locale === 'en' ? `${selected('criterion')} is the win condition. One final choice: which side will you defend?` : `「${selected('criterion')}」是勝利條件。最後選擇你要防守的立場。`
+  return proposition
+}
 
 function useSound(muted: boolean) {
   const context = useRef<AudioContext | null>(null)
@@ -129,10 +200,6 @@ function MissionStars({ filled = 0 }: { filled?: number }) {
 
 function PrimaryButton({ children, onClick, disabled = false, variant = 'primary' }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; variant?: 'primary' | 'secondary' }) {
   return <button className={`action-button ${variant}`} onClick={onClick} disabled={disabled}><span>{children}</span><b aria-hidden="true">→</b></button>
-}
-
-function OptionGroup<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: Array<{ value: T; label: string }>; onChange: (value: T) => void }) {
-  return <fieldset className="option-group"><legend>{label}</legend><div>{options.map((option) => <button key={option.value} className={value === option.value ? 'active' : ''} onClick={() => onChange(option.value)} aria-pressed={value === option.value}>{option.label}</button>)}</div></fieldset>
 }
 
 function CardFace({ card, locale, selected = false, disabled = false, staged = false, onSelect, onDetails, draggable = false, onDragStart }: { card: Card; locale: Locale; selected?: boolean; disabled?: boolean; staged?: boolean; onSelect?: () => void; onDetails?: () => void; draggable?: boolean; onDragStart?: () => void }) {
@@ -223,6 +290,8 @@ export default function App() {
   const [locale, setLocale] = useState<Locale>('en')
   const [screen, setScreen] = useState<Screen>('home')
   const [framing, setFraming] = useState<Framing>(defaultFraming)
+  const [calibrationStep, setCalibrationStep] = useState(0)
+  const [calibrationLocks, setCalibrationLocks] = useState([false, false, false, false])
   const [turns, setTurns] = useState<TurnResult[]>([])
   const [actions, setActions] = useState<PlacementAction[]>([])
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
@@ -244,7 +313,25 @@ export default function App() {
   const finalReview = reviewBlueprint(blueprint, turns)
 
   const restart = () => {
-    setFraming(defaultFraming); setTurns([]); setActions([]); setSelectedCardId(null); setShowResolution(false); setRepairCardId(null); setRepairResult(null); setScreen('framing')
+    setFraming(defaultFraming); setCalibrationStep(0); setCalibrationLocks([false, false, false, false]); setTurns([]); setActions([]); setSelectedCardId(null); setShowResolution(false); setRepairCardId(null); setRepairResult(null); setScreen('framing')
+  }
+
+  const lockCalibration = (value: CalibrationOption['value']) => {
+    const stage = calibrationStages[calibrationStep]
+    setFraming((current) => ({ ...current, [stage.key]: value } as Framing))
+    setCalibrationLocks((current) => current.map((locked, index) => index === calibrationStep ? true : locked))
+    playSound('place')
+  }
+
+  const advanceCalibration = () => {
+    if (!calibrationLocks[calibrationStep]) return
+    if (calibrationStep < calibrationStages.length - 1) {
+      setCalibrationStep((current) => current + 1)
+      playSound('success')
+      return
+    }
+    setScreen('preview')
+    playSound('success')
   }
 
   const toggleCard = (card: Card) => {
@@ -303,12 +390,48 @@ export default function App() {
     <div className="home-player-chip"><span><b>01</b>{locale === 'en' ? 'ARCHITECT' : '架構師'}</span><span><b>0</b>{locale === 'en' ? 'STARS' : '星星'}</span></div>
   </main></Shell>
 
-  if (screen === 'framing') return <Shell {...shellProps}><main className="framing-screen page-shell">
-    <header className="page-heading"><span>01 // MISSION INTAKE</span><h1>{c.frame}</h1><p>{c.frameBody}</p></header>
-    <div className="framing-layout"><section className="incoming-claim"><small>{c.vague}</small><blockquote>“Students who use AI are cheating.”</blockquote><div className="scan-tags"><span>AI USE?</span><span>CHEATING?</span><span>CONTEXT?</span></div><div className="scan-line" /></section>
-      <section className="framing-console"><OptionGroup label={c.use} value={framing.use} onChange={(use) => setFraming({ ...framing, use })} options={[{ value: 'full-answer', label: c.fullAnswer }, { value: 'all-use', label: c.allUse }]} /><OptionGroup label={c.context} value={framing.context} onChange={(context) => setFraming({ ...framing, context })} options={[{ value: 'formal-assessment', label: c.formal }, { value: 'all-learning', label: c.allLearning }]} /><OptionGroup label={c.criterion} value={framing.criterion} onChange={(criterion) => setFraming({ ...framing, criterion })} options={[{ value: 'learning', label: c.learning }, { value: 'fairness', label: c.fairness }, { value: 'enforceability', label: c.enforceability }]} /><OptionGroup label={c.side} value={framing.side} onChange={(side) => setFraming({ ...framing, side })} options={[{ value: 'support', label: c.support }, { value: 'oppose', label: c.oppose }]} /></section></div>
-    <footer className="command-bar"><div><small>LIVE PROPOSITION</small><strong>{blueprint.proposition[locale]}</strong></div><PrimaryButton onClick={() => setScreen('preview')}>{c.generate}</PrimaryButton></footer>
-  </main></Shell>
+  if (screen === 'framing') {
+    const stage = calibrationStages[calibrationStep]
+    const completedCount = calibrationLocks.filter(Boolean).length
+    const currentValue = framing[stage.key]
+    const selectedOption = calibrationLocks[calibrationStep] ? stage.options.find((option) => option.value === currentValue) : undefined
+    const maxUnlocked = Math.min(completedCount, calibrationStages.length - 1)
+    const missionLine = calibrationSummary(locale, framing, completedCount, blueprint.proposition[locale])
+
+    return <Shell {...shellProps}><main className="framing-screen world-framing">
+      <Arena3D mode="home" className="framing-world-canvas" />
+      <div className="framing-world-shade" aria-hidden="true" />
+      <header className="framing-mission-hud">
+        <div className="framing-title"><span>{locale === 'en' ? 'MISSION 01 // QUESTION STORM' : '任務 01 // 提問風暴'}</span><h1>{c.frame}</h1><p>{c.frameBody}</p></div>
+        <nav className="calibration-route" aria-label={locale === 'en' ? 'Calibration route' : '校準路線'}>{calibrationStages.map((item, index) => {
+          const disabled = index > maxUnlocked && !calibrationLocks[index]
+          return <button key={item.key} type="button" className={`${index === calibrationStep ? 'active' : ''} ${calibrationLocks[index] ? 'done' : ''}`} disabled={disabled} aria-current={index === calibrationStep ? 'step' : undefined} onClick={() => setCalibrationStep(index)}><i>{calibrationLocks[index] ? '✓' : item.icon}</i><span><small>0{index + 1}</small><b>{item.route[locale]}</b></span></button>
+        })}</nav>
+        <div className="clarity-meter"><small>{c.clarity}</small><strong>{completedCount}<span>/4</span></strong><div>{calibrationStages.map((item, index) => <i key={item.key} className={calibrationLocks[index] ? 'charged' : ''} />)}</div></div>
+      </header>
+
+      <section className="framing-game-layout">
+        <aside className="storm-brief">
+          <span className="storm-tab">{c.vague}</span>
+          <div className="storm-visual" aria-hidden="true"><span className="storm-orbit" /><span className="nova-token">N</span><i>?</i><i>?</i><i>?</i></div>
+          <small>{c.incomingTitle}</small><blockquote>“{c.incomingClaim}”</blockquote>
+          <div className="storm-clues">{calibrationStages.map((item, index) => {
+            const option = item.options.find((candidate) => candidate.value === framing[item.key])
+            return <span key={item.key} className={calibrationLocks[index] ? 'solved' : ''}><i>{calibrationLocks[index] ? '✓' : item.icon}</i><b>{item.route[locale]}</b><small>{calibrationLocks[index] ? option?.label[locale] : (locale === 'en' ? 'Not locked' : '尚未鎖定')}</small></span>
+          })}</div>
+          <div className="nova-transmission"><span>NOVA</span><p>{selectedOption?.feedback[locale] ?? c.novaIntro}</p></div>
+        </aside>
+
+        <section className="calibration-console" aria-labelledby="calibration-title">
+          <header><span>{locale === 'en' ? `CALIBRATION CHALLENGE ${calibrationStep + 1} / 4` : `校準挑戰 ${calibrationStep + 1} / 4`}</span><div className="calibration-stage-icon">{stage.icon}</div><h2 id="calibration-title">{stage.title[locale]}</h2><p>{stage.prompt[locale]}</p></header>
+          <div className={`calibration-choices ${stage.options.length === 3 ? 'has-three' : ''}`}>{stage.options.map((option) => <button key={option.value} type="button" className={selectedOption?.value === option.value ? 'selected' : ''} aria-pressed={selectedOption?.value === option.value} onClick={() => lockCalibration(option.value)}><i className="choice-icon">{option.icon}</i><span><strong>{option.label[locale]}</strong><small>{option.example[locale]}</small></span><b className="choice-route-art" aria-hidden="true"><i>{option.icon}</i><span /><span /></b><em>{option.consequence[locale]}</em></button>)}</div>
+          <div className={`calibration-feedback ${selectedOption ? 'locked' : ''}`} aria-live="polite"><i>{selectedOption ? '✓' : '?'}</i><span><small>{selectedOption ? (locale === 'en' ? 'PATH LOCKED' : '路線已鎖定') : (locale === 'en' ? 'NOVA TIP' : 'NOVA 提示')}</small><strong>{selectedOption?.feedback[locale] ?? c.chooseOne}</strong></span></div>
+        </section>
+      </section>
+
+      <footer className="framing-command"><button className="back-command" type="button" onClick={() => setScreen('home')}>← <span>{c.backWorld}</span></button><div className="framing-live-mission"><small>{c.liveMission}</small><strong>{missionLine}</strong></div><PrimaryButton onClick={advanceCalibration} disabled={!calibrationLocks[calibrationStep]}>{calibrationStep === calibrationStages.length - 1 ? c.generate : c.nextCalibration}</PrimaryButton></footer>
+    </main></Shell>
+  }
 
   if (screen === 'preview') {
     const firstChallenge = getChallenge(blueprint.challengeIds[0])
