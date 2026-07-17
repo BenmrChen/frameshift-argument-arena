@@ -78,6 +78,7 @@
 - 將 X-ray 重建為具 1–3 星、Mastery、Architect Rank 與獎勵的關卡結果；完成的五座 3D 紀念物保持為結算主體，僅以底部小型 legend 標示卡名，Repair 則延續同一競技場體驗；
 - 加入延遲載入的 Three.js WebGL 呈現層：GLTFLoader、ACES tone mapping、即時光影與陰影、天空 shader、海面、雲、群島、模型 props、鏡頭視差與 reduced-motion 降級；
 - 採用明亮 miniature academy 美術：天空藍、草綠、暖沙、珊瑚、金色、海軍藍 HUD、Fredoka／Nunito Sans 字體與玩具式厚邊／位移陰影；
+- 建立桌機／方形畫面的可讀字級下限：正文至少 14 px、互動標籤至少 12 px、輔助資料至少 10 px；只有高度受限的手機橫向 HUD 可使用更小的壓縮字級；
 - 保留 DOM 手牌與槽位作為可操作層，WebGL 不得修改合法部署、Focus、Crack、Mastery 或勝負；WebGL 初始化失敗時顯示明確降級狀態；
 - 加入點擊選槽、drag-and-drop、鍵盤焦點、reduced motion、Web Audio、靜音、繁中與手機橫向版；
 - 補上 Rebuttal 戰術測試、framing 判準對任務的可見影響、Evidence modal 的 Escape／焦點行為與藍圖槽位語音標籤；
@@ -90,10 +91,11 @@
 
 - `npm run typecheck`：通過；
 - `npm test`：1 個檔案、10 個測試全部通過；
-- `npm run build`：Vite production build 成功（主程式 gzip 77.92 kB、延遲載入 Arena3D gzip 162.88 kB、CSS gzip 24.09 kB）；
+- `npm run build`：Vite production build 成功（主程式 gzip 77.92 kB、延遲載入 Arena3D gzip 162.88 kB、CSS gzip 24.91 kB）；
 - `npm run test:e2e`：6 條流程全部通過，並直接驗證 WebGL context 與 canvas 尺寸；涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
 - 視覺檢查 `artifacts/architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
 - 1080×1080 Preview／Build 截圖確認未建造施工模型為完全不透明，具正常深度遮擋、投影與接觸陰影；
+- 1080×1080 Preview／Build 截圖確認任務正文、Coach 提問、模型名稱、必要模組與操作文字符合桌機字級下限且未互相遮擋；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
 - `git diff --check`：通過。
 

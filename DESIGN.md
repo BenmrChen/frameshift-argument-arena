@@ -101,7 +101,7 @@ Use color as an accent on a shared toy-material system. Do not make entire scree
 - Data labels: `DM Mono`, weight 500; use sparingly for round, Focus, and debug-like labels.
 - Chinese fallback: `PingFang TC`, `Noto Sans TC`, sans-serif.
 
-No display headline should use letter-spacing above `.03em`. Uppercase mono labels may use up to `.1em`. Avoid tiny all-caps copy below 10 px.
+No display headline should use letter-spacing above `.03em`. Uppercase mono labels may use up to `.1em`. On desktop and square layouts, gameplay body copy must be at least 14 px, interactive labels at least 12 px, and secondary data labels at least 10 px. Smaller type is reserved only for the constrained phone-landscape HUD.
 
 ## 7. Shape and UI
 

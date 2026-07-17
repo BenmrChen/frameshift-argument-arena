@@ -1329,3 +1329,117 @@ body { color: var(--ink); background: #eaf8ff; }
   .result-model-chip small { font-size: 4px; }
   .result-model-chip b { font-size: 6px; }
 }
+
+/* Desktop and square layouts use a legible game scale, not micro-dashboard type. */
+@media (min-height: 521px) {
+  .brand-lockup strong { font-size: 16px; }
+  .brand-lockup small { font-size: 10px; }
+  .mission-progress span { font-size: 12px; }
+  .language-button { font-size: 13px; }
+
+  .home-title-lockup .hero-actions > span { max-width: 230px; font-size: 10px; }
+  .ticket-tab { font-size: 11px; }
+  .ticket-number small, .ticket-copy small, .ticket-reward > span { font-size: 10px; }
+  .ticket-copy p { font-size: 14px; }
+  .world-label { font-size: 12px; }
+  .world-label i, .world-label b { font-size: 10px; }
+  .home-player-chip span { font-size: 10px; }
+
+  .page-heading > span, .build-header > div:first-child > span { font-size: 11px; }
+  .page-heading p { font-size: 17px; }
+  .incoming-claim > small, .mission-brief > small, .first-challenge small,
+  .challenge-panel > small, .analysis-card > small, .repair-options header small { font-size: 11px; }
+  .scan-tags span { font-size: 10px; }
+  .option-group legend { font-size: 14px; }
+  .option-group button { font-size: 14px; }
+
+  .preview-title-ribbon { min-height: 100px; padding: 14px 20px; }
+  .preview-title-ribbon span { font-size: 10px; }
+  .preview-title-ribbon h1 { font-size: 32px; }
+  .preview-title-ribbon p { font-size: 13px; line-height: 1.35; }
+  .preview-rank small { font-size: 10px; }
+  .preview-rank .mission-stars i { font-size: 25px; }
+  .preview-controls { inset: 122px 0 82px; }
+
+  .mission-brief-ticket { width: min(370px, 34vw); padding: 20px; }
+  .mission-brief-ticket > span { font-size: 10px; }
+  .mission-brief-ticket blockquote { margin-block: 9px 15px; font-size: 18px; line-height: 1.4; }
+  .mission-brief-ticket .mission-rules span { min-height: 55px; font-size: 10px; }
+  .mission-brief-ticket .mission-rules b { font-size: 22px; }
+
+  .preview-coach-callout { width: min(370px, 34vw); min-height: 145px; padding: 20px 18px 18px 84px; }
+  .coach-callout-badge { width: 76px; height: 76px; font-size: 16px; }
+  .preview-coach-callout small { font-size: 10px; }
+  .preview-coach-callout h2 { margin-block: 6px 4px; font-size: 23px; }
+  .preview-coach-callout p { font-size: 14px; }
+  .preview-coach-callout > b { padding: 6px 10px; font-size: 10px; }
+
+  .monument-controls .slot-label { max-width: 190px; padding: 8px 12px; gap: 2px 8px; }
+  .monument-controls .slot-label i { font-size: 17px; }
+  .monument-controls .slot-label b { font-size: 14px; }
+  .monument-controls .slot-label em { font-size: 10px; }
+  .monument-controls .empty-module, .monument-controls .installed-card,
+  .monument-controls .blueprint-map.compact .empty-module,
+  .monument-controls .blueprint-map.compact .installed-card { bottom: 47px; width: max-content; max-width: 170px; padding: 7px 10px; }
+  .monument-controls .empty-module strong { font-size: 11px; }
+  .monument-controls .installed-card small { font-size: 10px; }
+  .monument-controls .installed-card strong { font-size: 12px; }
+  .monument-controls .target-lock { padding: 5px 8px; font-size: 10px; }
+
+  .preview-loadout { min-height: 62px; padding: 9px 12px; gap: 8px; }
+  .preview-loadout > small { font-size: 10px; }
+  .preview-loadout > span { min-width: 100px; padding: 7px 9px; }
+  .preview-loadout i { font-size: 16px; }
+  .preview-loadout b { font-size: 12px; }
+  .preview-loadout em { font-size: 10px; }
+  .preview-launch .back-command { font-size: 13px; }
+  .preview-launch > div small { font-size: 10px; }
+  .preview-launch > div strong { font-size: 14px; }
+
+  .world-build .match-title > span { font-size: 10px; }
+  .world-build .match-title h1 { font-size: 28px; }
+  .match-scoreboard small, .world-build .round-readout small, .world-build .focus-readout small { font-size: 10px; }
+  .match-scoreboard i { font-size: 10px; }
+  .world-build .round-readout > span { font-size: 13px; }
+
+  .coach-question { width: min(365px, 34vw); min-height: 150px; padding: 20px 18px 16px 82px; }
+  .question-speaker { width: 74px; height: 74px; }
+  .question-speaker span { font-size: 9px; }
+  .question-speaker strong { font-size: 16px; }
+  .coach-question > div:nth-child(2) > small { font-size: 10px; }
+  .coach-question h2 { margin-block: 6px 4px; font-size: 23px; }
+  .coach-question blockquote { font-size: 14px; }
+  .hint-toggle { min-height: 35px; }
+  .hint-toggle span { font-size: 11px; }
+  .coach-question > .target-readout { padding: 6px 10px; font-size: 10px; }
+
+  .turn-dock { width: 205px; padding: 13px; }
+  .turn-dock > small { font-size: 10px; }
+  .turn-dock .queue-slots button strong { max-width: 76px; font-size: 10px; }
+  .turn-dock .queue-slots button span { font-size: 10px; }
+  .world-build .turn-dock .deploy-button { font-size: 14px; }
+  .world-build .turn-dock .deploy-button b { font-size: 10px; }
+
+  .world-build .player-deck .deck-count small { font-size: 10px; }
+  .world-build .player-deck header small { font-size: 10px; }
+  .world-build .player-deck h2 { font-size: 24px; }
+  .world-build .player-deck header > span { max-width: 520px; font-size: 12px; }
+  .world-build .player-deck .card-top small { font-size: 10px; }
+  .world-build .player-deck .card-select > strong { font-size: clamp(15px, 1.25vw, 18px); }
+  .world-build .player-deck .staged-stamp { font-size: 10px; }
+
+  .resolution-overlay small { font-size: 10px; }
+  .resolution-stats span { font-size: 11px; }
+  .details-modal > small, .detail-tags span, .source-panel small { font-size: 10px; }
+  .detail-effect { font-size: 14px; }
+  .source-panel span { font-size: 12px; }
+  .source-panel p { font-size: 13px; }
+
+  .result-hero > div:first-child > span, .result-hero > div:first-child > small { font-size: 10px; }
+  .battle-debrief header small { font-size: 10px; }
+  .battle-debrief .result-metrics span { font-size: 11px; }
+  .battle-debrief > p, .analysis-card p { font-size: 14px; }
+  .repair-board-header, .repair-scores small { font-size: 10px; }
+  .result-model-chip small { font-size: 10px; }
+  .result-model-chip b { font-size: 12px; }
+}
