@@ -16,17 +16,17 @@
 - 每回合：四張手牌、3 Focus、最多部署兩張；替換已占槽位另加 1 Focus。
 - 結果：必要槽位、三條語意連線與 Crack 由 deterministic engine 計算；Mastery 只表達結構表現。
 - 主要玩家：14–22 歲的論證新手。
-- 實作狀態：可從 Home 完成 framing、三回合建造、X-ray 與 Repair；英文／繁中、桌機／手機橫向均有測試。
+- 實作狀態：可從競技場 Home 完成 framing、任務簡報、三回合對戰、X-ray 與 Repair；英文／繁中、桌機／手機橫向均有測試。
 
 ## Repository 結構
 
 - `src/App.tsx`：完整六段玩家流程、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
-- `src/styles.css`：深色工業藍圖視覺、卡牌、連線、動效、響應式與可存取狀態。
+- `src/styles.css`：原創競技場、程序式環境與對手、全息藍圖桌、扇形卡牌、攻防動效、響應式與可存取狀態。
 - `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
 - `src/game/data.ts`：兩條 Blueprint、16 張卡、6 個 Challenge、固定手牌與來源資料。
 - `src/game/engine.ts`：合法部署、Focus、連線、Crack、Mastery、repair 的純函式引擎。
 - `src/game/engine.test.ts`：10 個規則測試。
-- `e2e/game-flow.spec.ts`：5 條玩家瀏覽器流程與視覺證據。
+- `e2e/game-flow.spec.ts`：6 條玩家瀏覽器流程與桌機、1080×1080 繁中及手機視覺證據。
 - `docs/PRODUCT_SPEC.md`：現行產品行為與驗收。
 - `docs/ROADMAP.md`：提交前 GPT gateway、部署、外部測試與賽後方向。
 - `docs/ASSET_AND_CARD_GUIDE.md`、`docs/PLATFORM_AND_RELEASE.md`：內容、美術、可存取性與發布邊界。
@@ -60,7 +60,7 @@
 
 ## 預定變更
 
-下一階段以 competition-ready 為唯一優先：建立公開部署、完成 3–5 人首次玩家測試、錄製 demo；時間允許才加入具 runtime validation、timeout 與 fallback 的 GPT server gateway。AI 整合不得改變既有 deterministic 規則或離線可玩性。
+競技場呈現層已依 2026-07-17 實機回饋完成重建。下一步是取得 3–5 位首次玩家的無引導測試，校正卡牌文字、教學節奏與難度，並建立公開 Build Week demo 網址；不改動已驗證的 deterministic 規則邊界。
 
 ## 已完成變更
 
@@ -69,25 +69,28 @@
 - 建立 16 張雙語策展卡、6 個 Challenge、來源與限制可檢查的 Evidence；
 - 實作三回合、4 手牌、3 Focus、兩次行動、替換成本與 Rebuttal 戰術；
 - 完成 Home、Framing、Blueprint Preview、Build Table、回合結算、Argument X-ray 與 Guided Repair；
+- 將原本偏文件工具的畫面重建為原創論證競技場：遊戲主選單、關卡路徑、The Examiner、全息戰場、扇形手牌、Focus HUD、部署特效與 HIT／BLOCK 結算；
+- 將 X-ray 重建為具 1–3 星、Mastery、Architect Rank 與獎勵的關卡結果，並讓 Repair 延續同一競技場體驗；
 - 加入點擊選槽、drag-and-drop、鍵盤焦點、reduced motion、Web Audio、靜音、繁中與手機橫向版；
 - 補上 Rebuttal 戰術測試、framing 判準對任務的可見影響、Evidence modal 的 Escape／焦點行為與藍圖槽位語音標籤；
 - 將手機橫向 Build Table 改為可垂直捲動的可讀版面，不再用 5–8px 字級硬塞單一 viewport；
 - 修正成功結果仍導向 repair 的 UX 矛盾，並讓 repair 完成狀態清楚可辨；
-- 重寫 8 個 Vitest 規則測試與 4 條 Playwright 玩家流程；
+- 完成 10 個 Vitest 規則測試與 6 條 Playwright 玩家流程；
 - 同步 README、PRD、Roadmap、素材／平台文件與產品總覽。
 
 ## 驗證
 
 - `npm run typecheck`：通過；
 - `npm test`：1 個檔案、10 個測試全部通過；
-- `npm run build`：Vite production build 成功（JS gzip 約 75.6 kB、CSS gzip 約 8.4 kB）；
-- `npm run test:e2e`：5 條流程全部通過，涵蓋完整藍圖、語意裂痕與 repair、替代 framing、繁中手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
-- 視覺檢查 `artifacts/architect-build.png`、`architect-complete.png`、`architect-repair.png`、`architect-phone.png`、`architect-phone-build.png`；
+- `npm run build`：Vite production build 成功（JS gzip 約 77.2 kB、CSS gzip 約 14.5 kB）；
+- `npm run test:e2e`：6 條流程全部通過，涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
+- 視覺檢查 `artifacts/architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
 - `git diff --check` 必須在交付前再次通過。
 
 ## 剩餘風險
 
+- 目前是 CSS 程序式 pseudo-3D Web 競技場，不是 Unity／WebGL 真 3D，也沒有同步 PvP；需以首次玩家測試確認其遊戲感與資訊密度；
 - 尚無公開部署網址與真實首次玩家測試；
 - GPT schemas、server gateway、runtime validation 與 request budget 尚未實作，目前使用明確的策展 fallback；
 - 16 張卡的語意與難度仍需以 3–5 位外部玩家校正；

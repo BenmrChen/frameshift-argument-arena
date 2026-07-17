@@ -7,16 +7,17 @@ const collectErrors = (page: import('@playwright/test').Page) => {
   return errors
 }
 
-async function startDefaultMission(page: import('@playwright/test').Page) {
+async function startDefaultMission(page: import('@playwright/test').Page, capturePreview = false) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Build the argument/ })).toBeVisible()
+  if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-home.png', fullPage: true })
   await page.getByRole('button', { name: /Start mission/ }).click()
   await expect(page.getByRole('heading', { name: 'Frame the mission' })).toBeVisible()
   await page.getByRole('button', { name: /Generate blueprint/ }).click()
-  await expect(page.getByRole('heading', { name: 'Mission blueprint' })).toBeVisible()
-  await expect(page.getByText('Assessment Integrity', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: /Enter build table/ }).click()
-  await expect(page.getByRole('heading', { name: 'Build table' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Assessment Integrity', exact: true })).toBeVisible()
+  if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-preview.png', fullPage: true })
+  await page.getByRole('button', { name: /Enter build table|Begin clash/ }).click()
+  await expect(page.getByRole('heading', { name: /Build table|Argument Clash/ })).toBeVisible()
 }
 
 async function place(page: import('@playwright/test').Page, card: RegExp, slot: RegExp) {
@@ -24,20 +25,25 @@ async function place(page: import('@playwright/test').Page, card: RegExp, slot: 
   await page.getByRole('button', { name: slot }).click()
 }
 
-async function deployAndContinue(page: import('@playwright/test').Page, final = false) {
+async function deployAndContinue(page: import('@playwright/test').Page, final = false, capturePath?: string) {
   await page.getByRole('button', { name: /Deploy turn/ }).click()
   await expect(page.getByRole('heading', { name: /Challenge resolved|Crack detected/ })).toBeVisible()
+  if (capturePath) {
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: capturePath, fullPage: true })
+  }
   await page.getByRole('button', { name: final ? /Inspect blueprint/ : /Continue to next round/ }).click()
 }
 
 test('builds a complete coherent blueprint with zero browser errors', async ({ page }) => {
   const errors = collectErrors(page)
   await page.setViewportSize({ width: 1440, height: 960 })
-  await startDefaultMission(page)
+  await startDefaultMission(page, true)
+  await page.screenshot({ path: 'artifacts/architect-arena-build.png', fullPage: true })
 
   await place(page, /Protect Assessment Integrity, 2 Focus/, /Claim.*Required module/)
   await place(page, /Work Must Reflect Ability, 1 Focus/, /Reason.*Required module/)
-  await deployAndContinue(page)
+  await deployAndContinue(page, false, 'artifacts/architect-arena-clash.png')
 
   await place(page, /Assessment Validity Principle, 2 Focus/, /Evidence.*Required module/)
   await place(page, /Connect Work to Ability, 1 Focus/, /Warrant.*Required module/)
@@ -92,7 +98,7 @@ test('framing changes the route and required boundary module', async ({ page }) 
   await page.getByRole('button', { name: /Generate blueprint/ }).click()
   await expect(page.getByText('Fair-use Guardrails', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Boundary.*Required module/ })).toBeVisible()
-  await page.getByRole('button', { name: /Enter build table/ }).click()
+  await page.getByRole('button', { name: /Enter build table|Begin clash/ }).click()
   await expect(page.getByText('Avoid the blanket ban')).toBeVisible()
   expect(errors).toEqual([])
 })
@@ -108,6 +114,23 @@ test('supports Traditional Chinese and landscape phone without horizontal overfl
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(overflow).toBe(false)
   await page.screenshot({ path: 'artifacts/architect-phone.png', fullPage: true })
+  expect(errors).toEqual([])
+})
+
+test('renders the Traditional Chinese mission arena at the reported desktop size', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.setViewportSize({ width: 1080, height: 1080 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Change language' }).click()
+  await page.getByRole('button', { name: /開始任務/ }).click()
+  await page.getByRole('button', { name: /生成論證藍圖/ }).click()
+  await expect(page.getByRole('heading', { name: '評量誠信藍圖', exact: true })).toBeVisible()
+  const previewOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+  expect(previewOverflow).toBe(false)
+  await page.screenshot({ path: 'artifacts/architect-arena-preview-zh.png', fullPage: true })
+  await page.getByRole('button', { name: /開始對決/ }).click()
+  await expect(page.getByRole('heading', { name: '論證對決' })).toBeVisible()
+  await page.screenshot({ path: 'artifacts/architect-arena-build-zh.png', fullPage: true })
   expect(errors).toEqual([])
 })
 

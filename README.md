@@ -7,6 +7,8 @@ FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊�
 ## 已完成的可玩內容
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
+- 原創論證競技場主選單、The Examiner 對手、全息藍圖桌、扇形戰術手牌與 HIT／BLOCK 回合結算；
+- 任務星級、Architect Rank、對手威脅、Focus 能量與關卡獎勵構成完整遊戲 HUD；
 - 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
 - deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；
@@ -40,7 +42,7 @@ npm run test:e2e
 - `src/game/data.ts`：兩張 Blueprint、16 張固定卡、Challenge、三回合手牌與來源資料。
 - `src/game/engine.ts`：純函式 deterministic 規則；UI 或未來 AI 都不能覆寫合法性與結果。
 - `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。
-- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、替代 framing 與繁中手機橫向流程。
+- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、替代 framing、鍵盤操作，以及 1080×1080 繁中與手機橫向流程。
 - `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
 - `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
 
