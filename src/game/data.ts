@@ -1,145 +1,198 @@
-import type { Card, CardType, Framing, Lane, LocalizedText, Scenario } from './types'
+import type { Blueprint, Card, CardType, Challenge, Framing, LocalizedText, SlotType } from './types'
 
 const text = (en: string, zh: string): LocalizedText => ({ en, 'zh-TW': zh })
-const lanes = (effect = 0, cost = 0, fairness = 0) => ({ effect, cost, fairness })
 
-export const laneText: Record<Lane, LocalizedText> = {
-  effect: text('Effect', '效果'),
-  cost: text('Cost', '成本'),
-  fairness: text('Fairness', '公平'),
-}
+export const slotOrder: SlotType[] = ['claim', 'reason', 'evidence', 'warrant', 'boundary']
 
-export const typeText: Record<CardType, LocalizedText> = {
+export const slotText: Record<SlotType, LocalizedText> = {
   claim: text('Claim', '主張'),
   reason: text('Reason', '理由'),
   evidence: text('Evidence', '證據'),
   warrant: text('Warrant', '推論'),
+  boundary: text('Boundary', '邊界'),
+}
+
+export const slotQuestion: Record<SlotType, LocalizedText> = {
+  claim: text('What do you claim?', '你究竟主張什麼？'),
+  reason: text('Why accept it?', '為什麼應該接受？'),
+  evidence: text('What supports it?', '什麼資訊能支持？'),
+  warrant: text('How does it connect?', '證據如何連回理由？'),
+  boundary: text('Where is the limit?', '哪裡是例外？'),
+}
+
+export const typeText: Record<CardType, LocalizedText> = {
+  ...slotText,
   rebuttal: text('Rebuttal', '反駁'),
-  clarify: text('Clarify', '限定'),
 }
 
 export const cards: Card[] = [
   {
-    id: 'clarify-scope', type: 'clarify', cost: 1, lanes: lanes(1, 0, 1), tags: ['scope', 'definition'],
-    name: text('Draw the Boundary', '劃定邊界'),
-    statement: text('Distinguish AI assistance from submitting a fully generated answer.', '區分 AI 輔助與直接提交完整生成答案。'),
-    effect: text('+1 Effect, +1 Fairness. Follow with a Claim to trigger FOCUSED CLAIM.', '+1 效果、+1 公平；接 Claim 觸發精準主張。'),
+    id: 'claim-integrity', type: 'claim', cost: 2, allowedSlots: ['claim'], tags: ['assessment', 'validity', 'integrity'], relation: 'normative',
+    name: text('Protect Assessment Integrity', '守住評量效度'),
+    statement: text('Formal assessments should restrict AI use that replaces the student’s entire answer.', '正式評量應限制完全取代學生作答的 AI 使用。'),
+    effect: text('Best for a narrow, assessment-focused blueprint.', '適合範圍明確的正式評量藍圖。'),
   },
   {
-    id: 'claim-learning', type: 'claim', cost: 2, lanes: lanes(2, 0, 0), tags: ['learning', 'position'],
-    name: text('Protect the Learning', '守住學習'),
-    statement: text('Rules should target uses that replace the thinking students are meant to practice.', '規範應針對取代學生練習思考的使用方式。'),
-    effect: text('+2 Effect.', '+2 效果。'),
+    id: 'claim-guided-use', type: 'claim', cost: 2, allowedSlots: ['claim'], tags: ['learning', 'guidance', 'fairness'], relation: 'normative',
+    name: text('Regulate the Use, Not the Tool', '規範用法，不是工具'),
+    statement: text('Schools should regulate harmful AI uses without banning legitimate learning support.', '學校應規範有害用法，不應禁止正當學習輔助。'),
+    effect: text('Best for a broad, learning-centered blueprint.', '適合廣泛、以學習為中心的藍圖。'),
   },
   {
-    id: 'reason-thinking', type: 'reason', cost: 1, lanes: lanes(2, 0, 0), tags: ['learning', 'causal'],
-    name: text('Practice Builds Skill', '練習形成能力'),
-    statement: text('Students improve by doing the reasoning, not merely presenting an answer.', '學生透過親自推理進步，而不只是呈現答案。'),
-    effect: text('+2 Effect. Follow with Evidence to trigger GROUNDED REASON.', '+2 效果；接 Evidence 觸發實證理由。'),
+    id: 'claim-total-ban', type: 'claim', cost: 2, allowedSlots: ['claim'], tags: ['enforcement', 'blanket', 'control'], relation: 'normative',
+    name: text('Ban Every AI Tool', '全面禁止 AI'),
+    statement: text('Any student use of generative AI should be prohibited.', '學生任何生成式 AI 使用都應被禁止。'),
+    effect: text('Simple, but poorly matched to scoped or fairness-focused missions.', '簡單直接，但很難連接限定範圍或公平性任務。'),
   },
   {
-    id: 'claim-fairness', type: 'claim', cost: 2, lanes: lanes(0, 0, 2), tags: ['fairness', 'position'],
-    name: text('Equal Rules, Unequal Reality', '同規則，不同現實'),
-    statement: text('A blanket ban can punish students who rely on accessibility support.', '全面禁止可能懲罰依賴無障礙輔助的學生。'),
-    effect: text('+2 Fairness.', '+2 公平。'),
+    id: 'reason-authorship', type: 'reason', cost: 1, allowedSlots: ['reason'], tags: ['assessment', 'validity', 'authorship'], relation: 'causal',
+    name: text('Work Must Reflect Ability', '作品必須反映能力'),
+    statement: text('If the answer is not substantially the student’s work, the score cannot show what they learned.', '若答案並非主要來自學生，成績就無法反映學習成果。'),
+    effect: text('Connects assessment integrity to measurement validity.', '把評量誠信連接到測量效度。'),
   },
   {
-    id: 'rebuttal-enforcement', type: 'rebuttal', cost: 2, lanes: lanes(0, 2, 1), tags: ['enforceability', 'counter'],
-    name: text('Detection Is Not Proof', '偵測不等於證明'),
-    statement: text('Unreliable detection cannot carry the full burden of enforcement.', '不可靠的偵測工具無法承擔執法的全部責任。'),
-    effect: text('+2 Cost, +1 Fairness. Matching the Intent triggers PIVOT.', '+2 成本、+1 公平；命中 Intent 觸發轉守為攻。'),
+    id: 'reason-guidance', type: 'reason', cost: 1, allowedSlots: ['reason'], tags: ['learning', 'guidance', 'fairness'], relation: 'causal',
+    name: text('Guidance Changes the Outcome', '引導方式改變結果'),
+    statement: text('AI can replace thinking or support it; task design determines which one happens.', 'AI 可能取代思考，也可能支持思考；關鍵在任務設計。'),
+    effect: text('Connects guided use to learning outcomes.', '把受引導的用法連接到學習成果。'),
   },
   {
-    id: 'reason-access', type: 'reason', cost: 1, lanes: lanes(0, 0, 2), tags: ['access', 'fairness'],
-    name: text('Support Is Uneven', '支援並不平均'),
-    statement: text('Students do not have equal access to tutors, editors, or family help.', '學生取得家教、編輯協助或家庭支援的機會並不相同。'),
-    effect: text('+2 Fairness.', '+2 公平。'),
+    id: 'reason-detection', type: 'reason', cost: 1, allowedSlots: ['reason'], tags: ['enforcement', 'detection', 'control'], relation: 'causal',
+    name: text('Detection Makes Rules Easy', '偵測讓規則變簡單'),
+    statement: text('Automated detectors can identify AI-written work reliably enough to enforce a ban.', '自動偵測工具足以穩定識別 AI 作品並執行禁令。'),
+    effect: text('A tempting shortcut with a fragile evidence base.', '很誘人的捷徑，但證據基礎脆弱。'),
   },
   {
-    id: 'evidence-guidance', type: 'evidence', cost: 2, lanes: lanes(1, 1, 1), tags: ['evidence', 'guidance'],
-    name: text('Guidance Changes Outcomes', '引導改變結果'),
-    statement: text('The impact of AI use depends on the task design and guidance around it.', 'AI 使用的影響取決於任務設計與周邊引導。'),
-    effect: text('+1 to every lane. Best after a Reason.', '三線各 +1；接在 Reason 後效果最佳。'),
+    id: 'evidence-authenticity', type: 'evidence', cost: 2, allowedSlots: ['evidence'], tags: ['assessment', 'validity', 'authorship'], relation: 'causal',
+    name: text('Assessment Validity Principle', '評量效度原則'),
+    statement: text('An assessment is valid only when the submitted performance reflects the ability being measured.', '只有當提交表現反映所測能力時，評量才具有效度。'),
+    effect: text('Verified concept card. Open details to inspect its limits.', '已驗證的概念卡，可開啟詳情查看限制。'),
     source: {
-      title: 'Guidance and task design evidence fixture', publisher: 'Curated demo pack', year: 2026, url: '#fixture',
-      limitation: text('Demo fixture: replace with a verified source before submission.', 'Demo fixture：提交前必須替換成已驗證來源。'),
+      title: 'Standards for Educational and Psychological Testing', publisher: 'AERA / APA / NCME', year: 2014,
+      url: 'https://www.testingstandards.net/open-access-files.html',
+      limitation: text('A measurement principle, not a direct study of generative AI use.', '這是測量學原則，不是生成式 AI 使用的直接實證研究。'),
     },
   },
   {
-    id: 'clarify-assessment', type: 'clarify', cost: 1, lanes: lanes(0, 2, 1), tags: ['assessment', 'scope'],
-    name: text('Name the Context', '說清楚情境'),
-    statement: text('Practice, homework, and formal assessment should not share one rule.', '練習、作業與正式評量不應套用同一規則。'),
-    effect: text('+2 Cost, +1 Fairness.', '+2 成本、+1 公平。'),
-  },
-  {
-    id: 'evidence-integrity', type: 'evidence', cost: 2, lanes: lanes(2, 0, 1), tags: ['evidence', 'integrity'],
-    name: text('Assessment Needs Integrity', '評量需要可信'),
-    statement: text('An assessment loses meaning when the submitted work no longer reflects student ability.', '提交內容不再反映學生能力時，評量就失去意義。'),
-    effect: text('+2 Effect, +1 Fairness.', '+2 效果、+1 公平。'),
+    id: 'evidence-guidance', type: 'evidence', cost: 2, allowedSlots: ['evidence'], tags: ['learning', 'guidance', 'fairness'], relation: 'causal',
+    name: text('Human Guidance Matters', '人類引導很重要'),
+    statement: text('Learning outcomes depend on how generative AI is integrated into teaching and assessment.', '學習成果取決於生成式 AI 如何被整合進教學與評量。'),
+    effect: text('A sourced policy card with an explicit scope limit.', '有來源的政策卡，並明示適用範圍。'),
     source: {
-      title: 'Assessment integrity evidence fixture', publisher: 'Curated demo pack', year: 2026, url: '#fixture',
-      limitation: text('Conceptual fixture without a numerical claim.', '不含數字主張的概念型 fixture。'),
+      title: 'Guidance for generative AI in education and research', publisher: 'UNESCO', year: 2023,
+      url: 'https://unesdoc.unesco.org/ark:/48223/pf0000386693',
+      limitation: text('Policy guidance synthesizing risks and practices, not a single causal experiment.', '這是整合風險與實務的政策指南，不是單一因果實驗。'),
     },
   },
   {
-    id: 'warrant-validity', type: 'warrant', cost: 1, lanes: lanes(2, 1, 0), tags: ['connection', 'validity'],
-    name: text('Connect Work to Ability', '連結作品與能力'),
-    statement: text('If the goal is to measure student ability, the submitted reasoning must substantially be theirs.', '若目標是衡量學生能力，提交的推理就必須主要來自學生。'),
-    effect: text('+2 Effect, +1 Cost. Best after Evidence.', '+2 效果、+1 成本；接在 Evidence 後效果最佳。'),
+    id: 'evidence-access', type: 'evidence', cost: 2, allowedSlots: ['evidence'], tags: ['access', 'fairness', 'support'], relation: 'causal',
+    name: text('Support Is Uneven', '學習支援並不平均'),
+    statement: text('Students differ in access to tutoring, editing, disability support, and language assistance.', '學生能取得的家教、編輯、無障礙與語言支援並不相同。'),
+    effect: text('Useful for fairness, but does not prove every AI use improves learning.', '適合公平性論證，但不能證明所有 AI 使用都能改善學習。'),
+    source: {
+      title: 'Global education monitoring report 2023: technology in education', publisher: 'UNESCO', year: 2023,
+      url: 'https://unesdoc.unesco.org/ark:/48223/pf0000385723',
+      limitation: text('Global technology access context; it is broader than classroom generative AI.', '這是全球教育科技可及性背景，範圍廣於課堂生成式 AI。'),
+    },
   },
   {
-    id: 'qualify-exception', type: 'clarify', cost: 1, lanes: lanes(0, 1, 2), tags: ['concession', 'access'],
+    id: 'warrant-measurement', type: 'warrant', cost: 1, allowedSlots: ['warrant'], tags: ['assessment', 'validity', 'authorship'], relation: 'causal',
+    name: text('Connect Work to Ability', '把作品連回能力'),
+    statement: text('Because the goal is to measure student ability, the assessed reasoning must substantially be theirs.', '因為目標是測量學生能力，受評推理必須主要來自學生。'),
+    effect: text('Closes an assessment → validity inference.', '完成「評量 → 效度」的推論連線。'),
+  },
+  {
+    id: 'warrant-scaffolding', type: 'warrant', cost: 1, allowedSlots: ['warrant'], tags: ['learning', 'guidance', 'fairness'], relation: 'causal',
+    name: text('Judge the Learning Process', '應該檢視學習過程'),
+    statement: text('If guidance determines whether AI supports thinking, rules should judge the learning process, not tool access alone.', '若引導方式決定 AI 是否支持思考，規則就應檢視學習過程，不是只看有沒有使用工具。'),
+    effect: text('Closes a guidance → learning inference.', '完成「引導 → 學習」的推論連線。'),
+  },
+  {
+    id: 'warrant-convenience', type: 'warrant', cost: 1, allowedSlots: ['warrant'], tags: ['speed', 'convenience', 'productivity'], relation: 'causal',
+    name: text('Faster Means Better', '更快就是更好'),
+    statement: text('If AI makes work faster, it necessarily improves education.', '只要 AI 讓工作更快，就必然改善教育。'),
+    effect: text('A weak bridge: speed is not the same as learning.', '這是脆弱的橋：速度不等於學習。'),
+  },
+  {
+    id: 'boundary-accessibility', type: 'boundary', cost: 1, allowedSlots: ['boundary'], tags: ['fairness', 'guidance', 'access'], relation: 'exception',
     name: text('Preserve Legitimate Support', '保留正當輔助'),
-    statement: text('Allow documented accessibility and teacher-approved assistance.', '保留有紀錄的無障礙與教師核准輔助。'),
-    effect: text('+1 Cost, +2 Fairness.', '+1 成本、+2 公平。'),
+    statement: text('Allow documented accessibility support and teacher-approved assistance.', '保留有紀錄的無障礙支援與教師核准輔助。'),
+    effect: text('Answers an overbreadth or fairness challenge.', '回應規則過度廣泛或公平性質疑。'),
   },
   {
-    id: 'rebuttal-dichotomy', type: 'rebuttal', cost: 2, lanes: lanes(1, 1, 1), tags: ['false-dichotomy', 'counter'],
+    id: 'boundary-formal-only', type: 'boundary', cost: 1, allowedSlots: ['boundary'], tags: ['assessment', 'validity', 'scope'], relation: 'definition',
+    name: text('Limit the Rule to Assessment', '把規則限定在評量'),
+    statement: text('Apply the restriction to formal assessment, not practice, brainstorming, or feedback.', '限制只適用於正式評量，不包含練習、腦力激盪與回饋。'),
+    effect: text('Narrows the claim so it can survive edge cases.', '縮小主張範圍，讓它能承受例外。'),
+  },
+  {
+    id: 'rebuttal-false-choice', type: 'rebuttal', cost: 2, allowedSlots: [], tags: ['fairness', 'guidance', 'counter'], relation: 'counter', counters: ['broad-boundary'],
     name: text('Reject the False Choice', '拒絕假兩難'),
-    statement: text('The options are not “ban everything” or “allow everything.”', '選項不是「全部禁止」或「全部允許」二選一。'),
-    effect: text('+1 to every lane. Matching the Intent triggers PIVOT.', '三線各 +1；命中 Intent 觸發轉守為攻。'),
+    statement: text('The options are not “ban everything” or “allow everything.”', '選項不是「全面禁止」或「完全放任」。'),
+    effect: text('Counters the overbreadth challenge this turn.', '回應當回合的過度廣泛質疑。'),
+  },
+  {
+    id: 'rebuttal-detection', type: 'rebuttal', cost: 2, allowedSlots: [], tags: ['enforcement', 'validity', 'counter'], relation: 'counter', counters: ['narrow-evidence'],
+    name: text('Detection Is Not Proof', '偵測不等於證明'),
+    statement: text('A detector score cannot carry the full burden of proving misconduct.', '偵測分數無法單獨承擔證明不當行為的責任。'),
+    effect: text('Counters an evidence-quality challenge this turn.', '回應當回合的證據品質質疑。'),
   },
 ]
 
-export const turnHands = [
-  ['clarify-scope', 'claim-learning', 'reason-thinking', 'claim-fairness'],
-  ['rebuttal-enforcement', 'reason-access', 'evidence-guidance', 'clarify-assessment'],
-  ['evidence-integrity', 'warrant-validity', 'qualify-exception', 'rebuttal-dichotomy'],
+export const challenges: Challenge[] = [
+  { id: 'narrow-claim', target: 'claim', acceptedTags: ['assessment'], title: text('Define the rule', '定義這條規則'), prompt: text('What exactly should schools restrict?', '學校究竟應限制什麼？'), hint: text('Deploy a Claim that matches formal assessment.', '部署一張符合正式評量範圍的主張。') },
+  { id: 'narrow-evidence', target: 'reason-evidence', acceptedTags: ['assessment', 'validity'], title: text('Prove the connection', '證明這個連線'), prompt: text('Does your evidence really support the reason, or only sound related?', '你的證據真的支持這個理由，還是只是聽起來相關？'), hint: text('Build a valid Reason → Evidence link, or counter the evidence challenge.', '建立有效的「理由 → 證據」連線，或反駁證據質疑。') },
+  { id: 'narrow-boundary', target: 'boundary', acceptedTags: ['assessment', 'fairness', 'access'], title: text('Test the exception', '檢驗例外'), prompt: text('What about accessibility support or teacher-approved assistance?', '無障礙支援或教師核准的輔助呢？'), hint: text('Add a Boundary that protects a legitimate exception.', '加入一張保護正當例外的邊界卡。') },
+  { id: 'broad-boundary', target: 'boundary', acceptedTags: ['fairness', 'guidance', 'access'], title: text('Avoid the blanket ban', '避免全面禁止'), prompt: text('Are you treating helpful guidance and full answer generation as the same thing?', '你是否把有益引導與完整代做當成同一件事？'), hint: text('Define a Boundary, or play a Rebuttal that rejects the false choice.', '定義邊界，或打出拒絕假兩難的反駁卡。') },
+  { id: 'broad-evidence', target: 'evidence', acceptedTags: ['learning', 'guidance'], title: text('Show the learning effect', '說明學習效果'), prompt: text('What supports the claim that guidance changes learning outcomes?', '什麼資訊支持「引導方式會改變學習成果」？'), hint: text('Deploy sourced Evidence tagged learning or guidance.', '部署含有學習或引導 tag 的來源證據。') },
+  { id: 'broad-warrant', target: 'evidence-warrant', acceptedTags: ['learning', 'guidance'], title: text('Close the inference', '完成推論'), prompt: text('Why does that evidence justify your rule instead of a total ban?', '為什麼這份證據支持你的規則，而不是全面禁止？'), hint: text('Deploy a Warrant that shares the Evidence’s learning logic.', '部署一張和證據共用學習邏輯的推論卡。') },
 ]
 
 const proposition = (framing: Framing): LocalizedText => {
-  const use = framing.use === 'all-use' ? 'any use of generative AI' : 'submitting fully AI-generated answers'
-  const useZh = framing.use === 'all-use' ? '任何生成式 AI 使用' : '提交完全由 AI 生成的答案'
-  const context = framing.context === 'all-learning' ? 'across all learning activities' : 'in formal assessments'
-  const contextZh = framing.context === 'all-learning' ? '所有學習活動中' : '正式評量中'
-  const verb = framing.side === 'support' ? 'prohibit' : 'avoid broadly prohibiting'
-  const verbZh = framing.side === 'support' ? '禁止' : '避免全面禁止'
-  return text(`Should schools ${verb} ${use} ${context}?`, `學校是否應在${contextZh}${verbZh}${useZh}？`)
+  const behavior = framing.use === 'full-answer' ? 'submitting fully AI-generated answers' : 'using generative AI'
+  const behaviorZh = framing.use === 'full-answer' ? '提交完全由 AI 生成的答案' : '使用生成式 AI'
+  const context = framing.context === 'formal-assessment' ? 'in formal assessments' : 'across learning activities'
+  const contextZh = framing.context === 'formal-assessment' ? '正式評量中' : '所有學習活動中'
+  const action = framing.side === 'support' ? 'restrict' : 'avoid broadly restricting'
+  const actionZh = framing.side === 'support' ? '限制' : '避免全面限制'
+  const criterion = { learning: 'protecting learning outcomes', fairness: 'using fairness as the standard', enforceability: 'keeping the rule enforceable' }[framing.criterion]
+  const criterionZh = { learning: '保障學習成效', fairness: '以公平性為判準', enforceability: '維持規則可執行' }[framing.criterion]
+  return text(`Should schools ${action} students from ${behavior} ${context}, while ${criterion}?`, `學校是否應在${contextZh}${actionZh}學生${behaviorZh}，同時${criterionZh}？`)
 }
 
-export function createScenario(framing: Framing): Scenario {
-  const narrow = framing.use === 'full-answer' && framing.context === 'formal-assessment'
-  const criterionLane: Lane = framing.criterion === 'learning' ? 'effect' : framing.criterion === 'fairness' ? 'fairness' : 'cost'
-  const otherIntents: Lane[] = (['effect', 'cost', 'fairness'] as Lane[]).filter((lane) => lane !== criterionLane)
+const narrowHands = [
+  ['claim-integrity', 'reason-authorship', 'claim-total-ban', 'boundary-formal-only'],
+  ['evidence-authenticity', 'warrant-measurement', 'evidence-guidance', 'rebuttal-detection'],
+  ['boundary-accessibility', 'rebuttal-false-choice', 'claim-guided-use', 'reason-guidance'],
+]
 
-  return {
-    proposition: proposition(framing),
-    routeName: narrow ? text('Precision Protocol', '精準規範路線') : text('Blanket Ban', '全面禁止路線'),
-    routeDescription: narrow
-      ? text('A narrow rule is easier to defend, but the opponent will test its loopholes.', '範圍較窄、較容易防守，但對手會攻擊漏洞。')
-      : text('A broad rule starts with pressure, but is vulnerable on fairness and enforcement.', '範圍廣、初始壓力強，但容易在公平與執行面被突破。'),
-    initialPlayer: narrow ? lanes(2, 1, 1) : lanes(1, 0, 0),
-    initialOpponent: narrow ? lanes(1, 1, 1) : lanes(1, 2, 2),
-    intents: [criterionLane, ...otherIntents],
-    boostedCards: narrow
-      ? ['clarify-assessment', 'evidence-integrity', 'warrant-validity']
-      : ['clarify-scope', 'reason-access', 'rebuttal-dichotomy'],
+const broadHands = [
+  ['claim-guided-use', 'boundary-accessibility', 'claim-total-ban', 'boundary-formal-only'],
+  ['reason-guidance', 'evidence-guidance', 'reason-authorship', 'evidence-authenticity'],
+  ['warrant-scaffolding', 'rebuttal-false-choice', 'warrant-convenience', 'evidence-access'],
+]
+
+export function createBlueprint(framing: Framing): Blueprint {
+  const narrow = framing.use === 'full-answer' && framing.context === 'formal-assessment'
+  return narrow ? {
+    id: 'assessment-integrity',
+    name: text('Assessment Integrity', '評量誠信藍圖'),
+    description: text('A precise rule is easier to defend, but every inference must support assessment validity.', '範圍精準的規則較容易防守，但每個推論都必須回到評量效度。'),
+    proposition: proposition(framing), requiredSlots: ['claim', 'reason', 'evidence', 'warrant'],
+    preferredTags: ['assessment', 'validity', framing.criterion], challengeIds: ['narrow-claim', 'narrow-evidence', 'narrow-boundary'], turnHands: narrowHands,
+  } : {
+    id: 'fair-use-guardrails',
+    name: text('Fair-use Guardrails', '公平使用防護藍圖'),
+    description: text('A broad mission requires an explicit boundary between harmful substitution and legitimate support.', '廣泛任務必須明確區分「有害取代」與「正當輔助」。'),
+    proposition: proposition(framing), requiredSlots: ['claim', 'reason', 'evidence', 'warrant', 'boundary'],
+    preferredTags: ['learning', 'guidance', framing.criterion], challengeIds: ['broad-boundary', 'broad-evidence', 'broad-warrant'], turnHands: broadHands,
   }
 }
 
-export const defaultFraming: Framing = {
-  use: 'all-use',
-  context: 'all-learning',
-  criterion: 'learning',
-  side: 'oppose',
+export const defaultFraming: Framing = { use: 'full-answer', context: 'formal-assessment', criterion: 'learning', side: 'support' }
+
+export const getChallenge = (id: string) => {
+  const challenge = challenges.find((item) => item.id === id)
+  if (!challenge) throw new Error(`Unknown challenge: ${id}`)
+  return challenge
 }

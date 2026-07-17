@@ -1,6 +1,6 @@
 # 平台與發佈要求
 
-狀態：架構與合規基準
+狀態：Argument Architect 架構與合規基準
 
 最後更新：2026-07-17
 
@@ -24,8 +24,8 @@
 ```text
 apps/web                 瀏覽器 client
 apps/mobile              Capacitor shell 與原生設定（賽後）
-packages/game-core       deterministic 規則與 schema
-packages/content         卡牌、辯題、evidence pack、本地化
+packages/game-core       藍圖、槽位、連線、Challenge 與計分
+packages/content         任務、藍圖、卡牌、evidence pack、本地化
 packages/ui              共用元件與 design tokens
 server                   AI gateway、rate limit 與 event log
 ```
@@ -38,11 +38,14 @@ MVP 不需要一開始就建立完整 monorepo，但程式不可把規則、Open
 - 手機以橫向操作為主；
 - 直向手機顯示旋轉提示，或提供不阻塞流程的簡化版面；
 - 不能有 hover-only action；
+- 點擊卡牌後選擇槽位是必備操作；drag-and-drop 只是快捷方式，不得成為唯一路徑；
 - 統一 pointer、touch 和 keyboard input；
 - 觸控目標尺寸舒適；
 - 支援 safe area；
 - 不使用固定 desktop viewport；
-- 手機寬度仍能閱讀卡牌重點；
+- 手機寬度仍能閱讀卡牌重點、槽位狀態與 Challenge target；
+- 鍵盤操作可以在手牌、合法槽位、卡牌詳情與確認按鈕之間完成整個回合；
+- 連線有效性、Crack 與必要槽位不可只靠顏色傳達；
 - orientation change 不得清除遊戲狀態；
 - storage 必須經過抽象介面，不散落直接呼叫 `localStorage`；
 - server URL 與平台設定不可 hard-code；
@@ -80,7 +83,7 @@ App Store／Google Play 送審前加入多項原生能力：
 - 自由輸入與生成內容必須符合內容政策；
 - 對生成內容提供 in-app report；
 - 只保存調查錯誤所需的最少資料；
-- 模型不得發明證據或修改 deterministic 規則；
+- 模型不得發明證據，也不得修改 blueprint、slot compatibility、connection、Challenge target、Crack、Mastery 或其他 deterministic 規則；
 - 清楚告知玩家哪些文字會送往 OpenAI 或其他 AI provider。
 
 ## 6. 目標年齡與未成年使用者

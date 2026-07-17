@@ -1,29 +1,31 @@
-# FrameShift: Argument Arena
+# FrameShift: Argument Architect
 
-FrameShift 是為 OpenAI Build Week 教育類別打造的辯論策略卡牌遊戲。玩家先把模糊意見改寫成可辯護的命題，再透過三回合攻防理解：每一個 framing 選擇都會改變 AI 對手、戰線壓力、卡牌價值與賽後教練回饋。
+FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先把模糊意見定義成具體任務，再將 Claim、Reason、Evidence、Warrant 與 Boundary 卡部署到藍圖，承受 The Examiner 的三回合質疑，最後檢查並修復論證裂痕。
 
-副標：**Rewrite the debate. Outsmart the AI.**
+**Build the argument. Survive the challenge.**
 
-## 文件優先順序
+## 已完成的可玩內容
 
-開發時依序以這些文件為準：
+- Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
+- 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
+- 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
+- deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；
+- 點擊選槽與 drag-and-drop、鍵盤焦點、reduced motion、Web Audio 回饋與靜音；
+- 英文預設、繁體中文切換、桌機與手機橫向響應式介面；
+- 有來源與限制說明的 Evidence 卡，以及完全離線可玩的策展 fallback。
 
-1. [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)：產品行為、遊戲規則與 MVP 驗收標準。
-2. [`docs/ROADMAP.md`](docs/ROADMAP.md)：交付階段、關卡與停止條件。
-3. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡面結構、內容權責、美術方向與授權。
-4. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：Web、iOS、Android、隱私、AI 安全與上架要求。
-5. [`CODEX.md`](CODEX.md)：必須和實作同步的精簡專案記憶。
-
-可開啟 [`docs/PRODUCT_PLAN.html`](docs/PRODUCT_PLAN.html) 查看視覺化企劃總覽。
+產品只參考 AWS Card Clash「選擇方案、將正確卡牌放入缺口、完成結構」的互動學習循環，不複製 AWS 的服務、卡牌、關卡、美術或數值。FrameShift 的自有機制是 framing、論證藍圖、語意連線、公開 Challenge、Crack 與引導式 repair。
 
 ## 本機執行
+
+需要近期 Node.js 與 npm。
 
 ```bash
 npm install
 npm run dev
 ```
 
-Production build 與測試：
+Vite 會在終端列出本機網址。正式建置與全部驗證：
 
 ```bash
 npm run typecheck
@@ -32,29 +34,28 @@ npm run build
 npm run test:e2e
 ```
 
-## 實作結構
+## 架構
 
-- `src/App.tsx`：Home、Framing、Preview、Battle、X-ray 與 Retry 完整流程。
-- `src/game/data.ts`：12 張固定卡、三回合手牌、兩種 framing 路線與 fallback 文字。
-- `src/game/engine.ts`：Focus、合法出牌、Combo、戰線、勝負、X-ray 重試所需的 deterministic 規則。
-- `src/styles.css`：深色資訊戰設計、桌面與手機橫向版面。
-- `src/game/engine.test.ts`：遊戲核心單元測試。
-- `e2e/game-flow.spec.ts`：瀏覽器完整流程與手機橫向測試。
+- `src/App.tsx`：六段玩家流程、雙語 UI、音效、拖放／點擊互動與狀態管理。
+- `src/game/data.ts`：兩張 Blueprint、16 張固定卡、Challenge、三回合手牌與來源資料。
+- `src/game/engine.ts`：純函式 deterministic 規則；UI 或未來 AI 都不能覆寫合法性與結果。
+- `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。
+- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、替代 framing 與繁中手機橫向流程。
+- `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
+- `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
 
-## 語言策略
+## AI 與證據邊界
 
-- 開發期文件以繁體中文為唯一主版本。
-- 遊戲介面預設英文，並可切換繁體中文。
-- 程式識別字、資料 schema、卡牌類型與 API 欄位使用英文。
-- 比賽截止前再從中文定稿產出英文 README、Devpost 文案與影片腳本，不同步維護兩套規格。
+目前成品刻意使用 deterministic engine 與策展文字，因此即使沒有模型、網路或 API key，也能穩定完成整局。下一階段可加入 GPT server gateway，負責 framing、Challenge 和 X-ray 的語意表達；模型不得修改 Focus、卡牌欄位、連線、Crack、Mastery 或勝負。
 
-## 目前狀態
+Evidence 卡只顯示已策展來源與適用限制。Mastery 衡量論證結構，不宣告玩家的現實立場為真。
 
-- 文件基準：已同步。
-- App 實作：no-AI 垂直切片可完整遊玩。
-- 當前目標：加入 GPT-5.6 Structured Outputs、可信 evidence pack、公開部署與首次玩家測試。
-- Build Week 截止：2026-07-22 09:00 JST。
+## 文件
 
-## 工作規則
+1. [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)：現行產品行為與驗收標準。
+2. [`docs/ROADMAP.md`](docs/ROADMAP.md)：提交前與賽後開發順序。
+3. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡牌、藍圖、內容權責與素材規範。
+4. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：平台、可存取性、隱私與發布要求。
+5. [`CODEX.md`](CODEX.md)：與程式同步的工程記憶。
 
-前一階段未通過 exit gate 前，不開始選配功能。任何改變產品行為的實作，都必須在同一批變更中同步相關文件與 `CODEX.md`。
+開發文件以繁體中文為主；遊戲預設英文並可切換繁中。

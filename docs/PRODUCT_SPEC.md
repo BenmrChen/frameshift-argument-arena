@@ -1,37 +1,32 @@
 # FrameShift 產品規格
 
-狀態：開發基準
+狀態：Phase 1 可玩成品基準（deterministic fallback 已實作）
 
 最後更新：2026-07-17
 
 ## 1. 產品定義
 
-**名稱：** FrameShift: Argument Arena
+**名稱：** FrameShift: Argument Architect
 
-**副標：** Rewrite the debate. Outsmart the AI.
+**副標：** Build the argument. Survive the challenge.
 
 **參賽類別：** Education
 
 **平台：** 先完成響應式 Web 垂直切片，穩定後以 Capacitor 封裝 iOS 與 Android
 
-**形式：** 單人 PvE、回合制策略卡牌、辯論思考訓練
+**形式：** 單人 PvE、回合制卡牌建構、論證思考訓練
 
 ### 一句話介紹
 
-把模糊意見變成可防守的論證，並親眼看到每個 framing 選擇如何重塑戰場。
+先把模糊主張改寫成明確任務，再將正確的論證卡部署到藍圖槽位，組成一個能承受 AI 質疑的完整論證。
 
 ### 核心承諾
 
-遊戲不教玩家提高音量，也不替現實議題宣告唯一正解。它教玩家定義問題、建立論證、預判反對意見，並修正一個具體弱點。
+玩家不是背定義或追逐抽象數值，而是透過「看見缺口 → 放入元件 → 驗證連線 → 承受反例」的可視化循環，理解一個主張為什麼站得住或倒下。
 
-### 核心機制
+### 設計參考與邊界
 
-玩家的 framing 必須改變可玩的狀態，而不只是文字。MVP 至少必須改變：
-
-- AI 對手的反駁內容；
-- 三條戰線的初始壓力；
-- 至少一張卡的可用條件或效果加成；
-- 賽後教練的評估重點。
+本產品參考 AWS Card Clash 把複雜知識轉成「選擇方案、部署正確卡牌、填滿架構缺口」的互動學習形式。FrameShift 不複製 AWS 的服務、美術、卡面、數值或關卡；自有核心是 framing、論證藍圖、語意連線、AI 質疑與引導式重試。
 
 ## 2. 目標玩家與學習成果
 
@@ -39,18 +34,25 @@
 
 - 14–22 歲的青少年與年輕成人；
 - 沒有或只有少量正式辯論訓練；
-- 對校園、科技、公共議題或策略遊戲有興趣；
-- 不一定主動尋找課程，但願意為了勝利理解論證技巧。
+- 能表達立場，但不熟悉 Claim、Evidence 與 Warrant 之間的功能差異；
+- 願意用五分鐘完成一個可視化建構挑戰。
 
 ### MVP 學習成果
 
-完成一次五分鐘體驗後，玩家能指出自己論證中的一個具體弱點，並在引導式重試中改善它。
+完成一局後，玩家能：
+
+1. 指出 Claim、Reason、Evidence、Warrant 和 Boundary 在論證中的不同功能；
+2. 找到自己藍圖中一個空缺或不連貫的環節；
+3. 在引導式重試中替換一張卡，使論證更完整或更能回應反例。
 
 ### 主要驗證指標
 
-第二次嘗試能明顯改善指定弱點，而且 AI 教練沒有直接替玩家提供完整答案。
+- 首次玩家不需開發者說明便能把卡放到槽位；
+- 玩家能用自己的話說明一條「Reason → Evidence → Warrant」連線；
+- 重試後的 deterministic 完整度或抗壓性高於原版；
+- AI 教練不直接替玩家完成整個論證。
 
-## 3. MVP 辯題與 framing
+## 3. MVP 任務與 framing
 
 ### 初始模糊主張
 
@@ -62,122 +64,131 @@
 
 ### 三個玩家控制項
 
-畫面只呈現三個必要選擇，避免把開場變成冗長表單：
-
-1. **受規範的 AI 使用行為**：所有 AI 使用／直接生成並提交完整答案；
+1. **受規範的 AI 使用**：所有 AI 使用／直接生成並提交完整答案；
 2. **學校情境**：所有學習活動／正式評量；
 3. **成功判準**：學習成效／公平性／可執行性。
 
-系統可以從三個答案推導內部的 actor、behavior、context、policy、criterion 欄位，但 MVP 不讓玩家逐一填寫五組控制項。
+立場在繼續前單獨選擇。系統從上述選擇產生明確任務卡和一張對應的論證藍圖。
 
-### 產生的命題範例
+成功判準會直接寫入任務命題並影響藍圖偏好 tags，確保玩家的 framing 選擇不是只有按鈕狀態變化。
 
-> Should schools prohibit students from submitting fully AI-generated answers in formal assessments when fairness is the primary criterion?
+### 藍圖路線
 
-### 立場
+MVP 至少實作兩條可以對照的藍圖：
 
-玩家每局可選擇正方或反方。固定 demo 路徑預設為「反對全面禁止 AI」，讓評審能快速看到限定範圍、讓步與反駁的價值。
+| 路線 | 範圍 | 必要槽位 | 主要壓力 |
+| --- | --- | --- | --- |
+| Assessment Integrity | 正式評量中的完整生成答案 | Claim、Reason、Evidence、Warrant | 證據是否真能支持評量效度 |
+| Fair-use Guardrails | 所有學習活動中的 AI 使用 | Claim、Reason、Evidence、Warrant、Boundary | 是否過度廣泛、忽略無障礙與學習輔助 |
+
+framing 必須改變真正可玩狀態：藍圖必要槽位、相容 tags、起始手牌、The Examiner 的挑戰順序，以及賽後教練重點。
 
 ### 內容邊界
 
-MVP 只支援一個人工策展的教育／AI 辯題。自由政治議題、敏感議題及無限制自訂題目，要等內容安全、證據來源和年齡控制完成後再加入。
+MVP 只支援一個人工策展的教育／AI 主題。自由政治議題、敏感議題及無限制自訂任務，延後到內容安全、證據來源和年齡控制完成後。
 
 ## 4. 五分鐘玩家流程
 
-1. **Hook**：看到模糊主張，理解「先定義戰場，才能開始辯論」。
-2. **Frame**：GPT-5.6 以結構化輸出說明模糊處、假設、利害關係人與判準。
+1. **Mission**：看到模糊主張與本局任務。
+2. **Frame**：AI 指出模糊處、隱藏假設、利害關係人與可用判準。
 3. **Choose**：玩家調整三個 framing 控制項並選擇立場。
-4. **Preview**：立即預覽命題、戰線壓力與對手可能攻擊方向。
-5. **Battle**：使用固定牌組完成三回合攻防。
-6. **Counter**：AI 根據實際命題、出牌與論證鏈提出針對性反駁。
-7. **X-ray**：顯示論證鏈、一項優點與一個具體缺口。
-8. **Retry**：重打最關鍵的一回合，替換一張牌或調整順序。
-9. **Compare**：比較修改前後的結構、戰線與原因。
+4. **Blueprint**：系統產生論證藍圖，顯示必要槽位、連線與首個危險缺口。
+5. **Build**：三回合內從手牌部署論證元件，盡量完成必要槽位與有效連線。
+6. **Challenge**：The Examiner 每回合公開要檢驗的槽位或連線，未回應時留下 Crack。
+7. **Inspect**：Argument X-ray 顯示完整藍圖、有效連線、Crack 和一個具體改善目標。
+8. **Repair**：重打最弱回合，替換一張卡或改變部署順序。
+9. **Compare**：比較修復前後的槽位、連線、Crack 與原因。
 
-## 5. 戰鬥模型
+## 5. 論證藍圖
 
-### 三條戰線
+### 五種槽位
 
-- **Effect**：政策是否能達成宣稱的結果？
-- **Cost**：政策是否實際、可執行且符合比例？
-- **Fairness**：誰獲益、誰承擔負擔，差別待遇是否合理？
+| 槽位 | 玩家問題 | 完成條件 |
+| --- | --- | --- |
+| Claim | 你究竟主張什麼？ | 一張符合立場與任務範圍的 Claim |
+| Reason | 為什麼應該接受這個主張？ | 一張和 Claim 共用主題 tag 的 Reason |
+| Evidence | 什麼可驗證資訊支持這個理由？ | 一張有來源，且 scope 不超出 Reason 的 Evidence |
+| Warrant | 這份證據為什麼能支持理由？ | 一張和 Reason／Evidence 的 relation tag 相容的 Warrant |
+| Boundary | 這個主張在哪裡不成立？ | 一張 Clarify／Qualify，能回應當前反例 |
 
-### AI 對手
+Claim、Reason、Evidence 與 Warrant 是所有藍圖的四個必要槽位。Boundary 可依 framing 成為必要槽位；非必要時仍能提高抗壓性。
 
-MVP 對手是 **The Examiner**：冷酷、精準、帶少量挑釁，但不羞辱玩家。
+### 連線而非單純配對
 
-- 每回合開始前公開下一個攻擊意圖，例如「將攻擊 Fairness」。
-- 反駁必須指向玩家目前命題或已打出的論證缺口。
-- 讓玩家可以預判與破解，而不是承受隨機文字攻擊。
-- AI 不得決定數值、合法出牌或勝負。
+放對卡牌類型只完成槽位，不代表論證有效。藍圖還要檢查：
+
+- **Claim ↔ Reason**：是否回應同一個任務與判準；
+- **Reason ↔ Evidence**：證據的對象、情境和限制是否適用；
+- **Evidence ↔ Warrant**：是否清楚說明證據如何支持理由；
+- **Boundary ↔ Blueprint**：是否真正處理 The Examiner 提出的反例。
+
+連線由 deterministic tags 和策展內容決定。GPT 可以解釋連線，不能宣告一條原本無效的連線為有效。
+
+## 6. 回合與對手
 
 ### 每回合規則
 
 - 共三回合；
-- 每回合開始時玩家持有四張可選手牌；
-- 每回合獲得 3 點 `Focus`，不跨回合保留；
-- 每回合最多打出兩張牌；
-- 出牌順序會影響合法性、加成與 Combo；
-- AI 顯示 Intent 後，玩家決定補強弱線、完成論證鏈或反擊；
-- 回合結束後由規則引擎結算戰線，再由 AI 產生可解釋的語意反駁。
+- 每回合顯示四張手牌與 3 Focus，Focus 不跨回合保留；
+- 每回合最多部署兩張卡；
+- 元件卡只能放進相容槽位；已占用槽位可花 1 Focus 替換；
+- Rebuttal 是回應 Challenge 的戰術卡，不佔用藍圖槽位；
+- 玩家確認後，規則引擎先結算槽位、連線與 Crack，AI 再根據同一份 event log 產生語意回饋。
 
-### 論證鏈
+### The Examiner
 
-`Claim → Reason → Evidence → Warrant → Qualification`
+The Examiner 是藍圖審查者，不是抽象數值對手。
 
-鏈條不完整仍可出牌，但容易被反擊。完整或恰當限定的論證會得到 Stability 與 Trust 加成。介面必須清楚指出已具備和缺少的環節。
+- 每回合前公開 Challenge，例如「你的 Evidence 能推論到所有學習活動嗎？」；
+- Challenge 必須指向一個藍圖槽位、連線或 framing 選擇；
+- 玩家用正確元件、有效替換或匹配 Rebuttal 回應；
+- 未回應的 Challenge 在對應位置留下一個 Crack；
+- AI 不得決定合法部署、連線、Crack 或勝負。
 
-### MVP Combo
+### 完成與結果
 
-- `Clarify → Claim`：先限定範圍再建立主張，提高穩定度；
-- `Reason → Evidence`：讓證據支援明確理由，提高可信度；
-- `Evidence → Warrant`：說明證據為何支持主張，完成關鍵連接；
-- `Rebuttal → Pivot`：成功破解對手後把壓力轉回其弱線。`Pivot` 是 Combo 效果，不是第七種卡牌；
-- `Claim → Evidence`：可出牌但缺少理由，容易被 The Examiner 指出跳躍推論。
+三回合後進入審查：
 
-### 勝利條件
+1. 所有必要槽位都已填入；
+2. 至少完成三條必要連線；
+3. Crack 少於兩個；
+4. 上述條件全部成立時為 `Blueprint complete`，否則為 `Needs repair`；
+5. 額外顯示 deterministic `Mastery` 0–100，僅用於解釋槽位完整度、連線、Challenge 回應和證據品質，不代表現實立場為真。
 
-三回合結束後：
+## 7. MVP 卡牌系統
 
-1. 控制三條戰線中的兩條即獲勝；
-2. 若雙方控制戰線數相同或戰線平手，才比較 deterministic `Persuasion`；
-3. `Persuasion` 由論證鏈完整度、framing 關聯性、反擊成功、證據可信度與一致性規則計算；
-4. 遊戲不得聲稱勝利等於玩家的現實立場為真。
+固定卡池共 12–16 張，每張都是「有具體內容的論證元件」，不是只寫著類型的空白模板。
 
-## 6. MVP 卡牌組
+| 類型 | 用途 | 部署位置 |
+| --- | --- | --- |
+| Claim | 建立可防守的主張 | Claim 槽 |
+| Reason | 提供支持主張的理由 | Reason 槽 |
+| Evidence | 提供有來源、有適用邊界的資訊 | Evidence 槽 |
+| Warrant | 說明證據為何支持理由 | Warrant 槽 |
+| Clarify / Qualify | 定義名詞、縮小範圍或保留例外 | Boundary 槽 |
+| Rebuttal | 回應 The Examiner 當回合的 Challenge | 戰術區，不佔槽 |
 
-固定牌組共 10–12 張，包含六種類型：
+卡牌的 Focus、類型、tags、允許槽位、來源與基礎效果固定。GPT 可以重述語意與解釋關聯，不能修改受保護欄位。
 
-| 類型 | 用途 |
-| --- | --- |
-| Claim | 在戰線建立可防守的主張。 |
-| Reason | 支援既有主張。 |
-| Evidence | 加入人工整理、附來源限制的證據。 |
-| Warrant | 說明證據為什麼支持理由或主張。 |
-| Rebuttal | 攻擊特定前提、推論或範圍錯誤。 |
-| Clarify / Qualify | 定義名詞、縮小主張或做有限讓步。 |
-
-卡牌規則固定。GPT-5.6 可以依 framing 調整顯示語意，但不能改變 Focus 消耗、合法條件、基礎效果或勝負規則。
-
-## 7. AI 與規則引擎的責任
+## 8. AI 與規則引擎責任
 
 ### GPT-5.6
 
 1. `frame_analysis`：找出模糊處、隱藏假設、利害關係人與可行 framing；
-2. `adaptive_rebuttal`：針對目前命題、Intent 與論證鏈產生反駁；
-3. `argument_xray`：引用 event log，解釋一項優點、一個缺口與關鍵回合；
-4. `retry_comparison`：解釋第二次嘗試如何改變結構與結果。
+2. `blueprint_brief`：將已驗證的藍圖資料轉成玩家看得懂的任務簡報；
+3. `adaptive_challenge`：根據當前槽位、連線與 framing 生成針對性質疑；
+4. `argument_xray`：引用 event log，解釋一條有效連線、一個 Crack 與最小修復目標；
+5. `repair_comparison`：解釋替換前後為什麼改變藍圖結果。
 
-所有回應都使用版本化 Structured Outputs，通過 schema validation 後才能進入遊戲狀態。
+所有回應使用版本化 Structured Outputs，通過 runtime validation 後才能顯示。
 
 ### Deterministic rules engine
 
-- Focus、合法出牌、每回合兩張上限；
-- 手牌與抽牌狀態；
-- 戰線數值和控制權；
-- 論證鏈與 Combo；
-- Persuasion、平手判定及勝負；
-- 能以規則表達的一致性檢查；
+- Focus、手牌、部署上限與替換成本；
+- 槽位類型相容性與必要性；
+- tag／scope／relation 連線；
+- Challenge 與 Rebuttal 匹配；
+- Crack、Blueprint complete 與 Mastery；
 - retry、timeout 與 fallback 狀態。
 
 ### 證據政策
@@ -185,14 +196,14 @@ MVP 對手是 **The Examiner**：冷酷、精準、帶少量挑釁，但不羞�
 - 數字與來源只來自人工策展 evidence pack；
 - AI 可以摘要關聯性與限制；
 - AI 不得發明研究、機構、引用或統計；
-- 每張 Evidence 卡保存標題、發布者、年份、URL、適用範圍與限制。
+- 每張 Evidence 卡保存標題、發布者、年份、URL、適用範圍、方法與限制。
 
-## 8. 必要畫面
+## 9. 必要畫面
 
 ### Home
 
-- 開始遊戲；
-- 顯示五分鐘承諾；
+- 開始任務；
+- 顯示五分鐘承諾與「建造論證」的基本玩法；
 - 清楚揭露 AI 使用；
 - 預設英文，可切換繁中。
 
@@ -200,79 +211,88 @@ MVP 對手是 **The Examiner**：冷酷、精準、帶少量挑釁，但不羞�
 
 - 原始模糊主張；
 - 結構化模糊分析；
-- 三個必要 framing 選擇；
-- 即時預覽結果命題；
-- 玩家必須主動選擇後才能繼續。
+- 三個必要 framing 選擇與立場；
+- 即時預覽結果任務卡。
 
-### Battle Preview
+### Blueprint Preview
 
-- 玩家立場；
-- 三條戰線及初始壓力；
-- 固定牌組預覽；
-- The Examiner 的可能攻擊方向。
+- 任務、立場與路線名稱；
+- 空白論證藍圖；
+- 必要槽位、建議連線和危險缺口；
+- The Examiner 的首個 Challenge；
+- 固定卡池預覽。
 
-### Battle
+### Build Table
 
-- 三條戰線；
-- 回合、3 Focus 與四張手牌；
-- 每回合最多出兩張的提示；
-- 可見的論證鏈與 Combo；
-- The Examiner 的 Intent、攻擊與原因；
-- 卡牌詳情必須能點擊或觸控，不依賴 hover。
+- 中央論證藍圖與可點擊槽位；
+- 回合、3 Focus、四張手牌與兩張上限；
+- 部署前預覽合法槽位與將產生的連線；
+- The Examiner 的明確 Challenge 與目標；
+- Crack 必須出現在被攻擊的具體槽位或連線上；
+- 卡牌詳情可點擊或觸控，不依賴 hover。
 
 ### Argument X-ray
 
-- 不把勝負描述成客觀真理；
-- 論證圖或時間軸；
-- 一項優點和一個改善目標；
-- 證據與一致性警告；
+- 不把完成藍圖描述為現實真理；
+- 完整槽位、有效／無效連線與 Crack；
+- 一個有效連線解釋和一個最小修復目標；
+- 證據來源與限制警告；
 - 重試關鍵回合按鈕。
 
-### Retry Comparison
+### Repair Comparison
 
-- 修改前後的出牌；
-- 修改前後的論證鏈、Combo 或戰線；
-- 簡短說明改善原因；
+- 修復前後的卡牌、槽位和連線；
+- 修復或新增的連線、消除或新增的 Crack；
+- Mastery 變化與一句原因；
 - 再玩一次或結束。
 
-## 9. 體驗與語言要求
+## 10. 體驗與語言要求
 
 - 第一次遊玩在五分鐘內完成；
 - MVP 不強制登入；
-- 評審 demo 優先優化桌面／平板橫向版；
-- 手機版以橫向操作為主，直向時顯示旋轉提示或可用的簡化畫面；
-- 關鍵操作支援滑鼠、鍵盤與觸控；
-- 等待 AI 時必須顯示明確進度；
+- 評審 demo 優先桌面／平板橫向版；
+- 手機版以橫向操作為主，直向顯示旋轉提示或簡化藍圖；
+- 藍圖放置同時支援點擊選槽與 drag-and-drop，且後者不是唯一方式；
 - 每個 AI call 都有 timeout、retry 與人工策展 fallback；
-- 任何卡牌規則都不能只靠顏色表達；
+- 槽位類型、連線狀態和 Crack 不能只靠顏色表達；
 - 遊戲預設英文，設定中可切換繁體中文；
 - 程式識別字、schema、卡牌類型與 API 欄位維持英文。
 
-## 10. Phase 1 驗收標準
+## 11. Phase 1 驗收標準
 
 只有全部成立才算完成：
 
-- 可從 Home 一路完成 Retry Comparison；
-- 兩種 framing 配置產生肉眼可見的不同戰局；
-- 對手反駁引用玩家的實際命題或出牌；
+- 可從 Home 一路完成 Repair Comparison；
+- 兩種 framing 產生不同的必要槽位、tags 或 Challenge 順序；
+- 卡牌只能放入合法槽位，不相容時有白話原因；
+- 放對類型但語意不相容的卡，不會被計為有效連線；
 - 每回合固定四張手牌、3 Focus、最多兩張牌；
-- AI Intent 在玩家決策前可見；
-- 三戰線取二與平手規則可重複驗證；
-- 相同 event log 必須產生相同 deterministic 分數；
+- Challenge 在玩家決策前可見，且指向具體槽位或連線；
+- 相同 event log 必須產生相同 Blueprint complete、Crack 與 Mastery；
 - AI output 無法修改受保護規則欄位；
 - Evidence 卡不顯示無來源數字；
 - AI 失敗時使用 fallback 且不中斷遊戲；
-- 新玩家不需開發者說明即可完成；
-- 有公開可測試網址。
+- 新玩家不需開發者說明即可完成第一次部署；
+- 有公開可測試網址。（待部署）
 
-## 11. 明確不做
+## 12. 舊版實作轉換結果
 
-- 即時 PvP；
+舊版「三戰線取二、累加數值、Persuasion 平手」垂直切片已完成轉換：
+
+- 已移除 Effect／Cost／Fairness 三戰線與戰線控制勝負；
+- 保留並重建 framing、雙語、Focus、固定手牌、策展 fallback、X-ray 與 repair 概念；
+- 已以 `Blueprint`、`Slot`、`Connection`、`Challenge`、`Crack` 和 `Mastery` 取代舊 `Lane`、`Intent`、`Combo` 與 `Persuasion`；
+- unit 與 e2e tests 已依新規則重寫。
+
+## 13. 明確不做
+
+- 即時或同步 PvP；
 - 卡牌收藏、抽卡、稀有度經濟或自由組牌；
+- 3D 戰場或對 AWS Card Clash 視覺的模仿；
 - 大型劇情模式；
 - 教師後台；
 - 語音辯論；
 - 公開 UGC 或聊天；
-- 無限制自訂辯題；
+- 無限制自訂議題；
 - 自動判定現實真理；
 - Web 垂直切片穩定前的原生封裝與商店提交。

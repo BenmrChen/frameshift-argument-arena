@@ -1,6 +1,6 @@
 export type Locale = 'en' | 'zh-TW'
-export type Lane = 'effect' | 'cost' | 'fairness'
-export type CardType = 'claim' | 'reason' | 'evidence' | 'warrant' | 'rebuttal' | 'clarify'
+export type SlotType = 'claim' | 'reason' | 'evidence' | 'warrant' | 'boundary'
+export type CardType = SlotType | 'rebuttal'
 export type Side = 'support' | 'oppose'
 
 export type LocalizedText = Record<Locale, string>
@@ -12,6 +12,14 @@ export interface Framing {
   side: Side
 }
 
+export interface Source {
+  title: string
+  publisher: string
+  year: number
+  url: string
+  limitation: LocalizedText
+}
+
 export interface Card {
   id: string
   type: CardType
@@ -19,45 +27,75 @@ export interface Card {
   statement: LocalizedText
   effect: LocalizedText
   cost: number
-  lanes: Record<Lane, number>
+  allowedSlots: SlotType[]
   tags: string[]
-  source?: {
-    title: string
-    publisher: string
-    year: number
-    url: string
-    limitation: LocalizedText
-  }
+  relation?: 'causal' | 'normative' | 'definition' | 'exception' | 'counter'
+  counters?: string[]
+  source?: Source
 }
 
-export interface Scenario {
+export interface Challenge {
+  id: string
+  target: SlotType | 'claim-reason' | 'reason-evidence' | 'evidence-warrant'
+  title: LocalizedText
+  prompt: LocalizedText
+  hint: LocalizedText
+  acceptedTags: string[]
+}
+
+export interface Blueprint {
+  id: 'assessment-integrity' | 'fair-use-guardrails'
+  name: LocalizedText
+  description: LocalizedText
   proposition: LocalizedText
-  routeName: LocalizedText
-  routeDescription: LocalizedText
-  initialPlayer: Record<Lane, number>
-  initialOpponent: Record<Lane, number>
-  intents: Lane[]
-  boostedCards: string[]
+  requiredSlots: SlotType[]
+  preferredTags: string[]
+  challengeIds: string[]
+  turnHands: string[][]
+}
+
+export interface PlacementAction {
+  cardId: string
+  slot: SlotType | 'tactic'
+}
+
+export type Board = Partial<Record<SlotType, string>>
+
+export interface ConnectionResult {
+  id: 'claim-reason' | 'reason-evidence' | 'evidence-warrant'
+  from: SlotType
+  to: SlotType
+  valid: boolean
+  sharedTags: string[]
 }
 
 export interface TurnResult {
   turn: number
-  intent: Lane
-  cardIds: string[]
-  playerDelta: Record<Lane, number>
-  opponentDelta: Record<Lane, number>
-  combo: string | null
-  chainTypes: CardType[]
-  rebuttal: LocalizedText
+  challengeId: string
+  actions: PlacementAction[]
+  board: Board
+  answered: boolean
+  crack: boolean
+  feedback: LocalizedText
 }
 
-export interface BattleResult {
-  playerScores: Record<Lane, number>
-  opponentScores: Record<Lane, number>
-  controlledByPlayer: Lane[]
-  controlledByOpponent: Lane[]
-  tiedLanes: Lane[]
-  persuasion: number
-  opponentPersuasion: number
-  winner: 'player' | 'opponent' | 'draw'
+export interface BlueprintReview {
+  complete: boolean
+  mastery: number
+  filledRequired: number
+  requiredCount: number
+  validConnections: number
+  connections: ConnectionResult[]
+  cracks: string[]
+  answeredChallenges: number
+  strongestConnection: ConnectionResult | null
+  repairSlot: SlotType
+}
+
+export interface RepairResult {
+  board: Board
+  review: BlueprintReview
+  replacedCardId?: string
+  newCardId: string
+  slot: SlotType
 }

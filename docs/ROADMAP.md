@@ -1,104 +1,102 @@
 # 交付 Roadmap
 
-狀態：開發順序的唯一基準
+狀態：Phase 1 可玩成品完成；進入 competition-ready 收尾
 
 最後更新：2026-07-17
 
 ## 執行原則
 
-每個 Phase 必須通過 exit gate，才能開始選配工作。進度落後時，先刪內容量，不犧牲可靠性、可理解性與提交品質。
+每個 Phase 必須通過 exit gate，才能開始選配工作。進度落後時，先減少卡牌與藍圖數量，不犧牲規則可理解性、determinism 與證據可信度。
 
-## Phase 0：文件與範圍鎖定
+## Phase 0：方向重置與文件鎖定（完成）
 
-**成果：** 開發不必每天重新決定產品方向。
+**成果：** 團隊不再把舊版三戰線玩法當成現行規格。
 
 交付內容：
 
-- 中文產品規格；
-- Phase 關卡與停止條件；
-- 卡牌／內容權責；
-- Web 與未來行動平台限制；
-- HTML 視覺化總覽；
-- 同步完成的 `CODEX.md`。
+- Argument Architect 中文 PRD；
+- 藍圖、槽位、連線、Challenge、Crack 與 Mastery 規則；
+- 卡牌／內容權責與 evidence policy；
+- 舊程式轉換邊界；
+- 同步的 README、HTML 產品總覽與 `CODEX.md`。
 
 Exit gate：
 
-- 所有文件對名稱、辯題、玩家流程、戰鬥規則、語言、平台與 non-goals 的描述一致。
+- 所有文件對名稱、玩家流程、藍圖槽位、回合資源、完成條件、AI 權限與 non-goals 描述一致；
+- README、PRD 與 `CODEX.md` 對已實作功能與剩餘風險描述一致。
 
-## Phase 1：Hackathon MVP 垂直切片
+## Phase 1：無 AI 的藍圖核心（可玩成品完成；公開部署與外部測試待辦）
 
-**成果：** 一個完整、五分鐘內結束的學習循環。
+**成果：** 一個不依賴模型、可完整玩完的論證建構垂直切片。
 
 ### 必做
 
-- 響應式 React／TypeScript Web shell；
-- 一個辯題與兩種有意義的 framing 配置；
-- 三個玩家 framing 選擇與 Structured Output 分析；
-- 固定 10–12 張牌；
-- 三條戰線、三回合與三戰線取二勝負；
-- 每回合四張手牌、3 Focus、最多兩張牌；
-- 可預告 Intent 的 The Examiner；
-- deterministic 規則、Combo 與平手分數；
+- 定義 `Blueprint`、`Slot`、`Connection`、`Challenge`、`Crack`、`Card` 與 `EventLog` schema；
+- 一個教育／AI 主題與兩條 framing 藍圖；
+- 12–16 張固定內容卡；
+- 五種槽位、空間相容性與 tag／scope／relation 連線；
+- 三回合、每回合四張手牌、3 Focus、最多兩張；
+- 固定 Challenge 與 Rebuttal 匹配；
+- Blueprint complete／Needs repair、Crack 與 Mastery；
 - Argument X-ray；
-- 引導式重試與修改前後比較；
-- 公開部署；
-- 僅匿名本機進度。
+- 引導式 Repair 與修復前後比較；
+- 英文預設與繁中切換；
+- 公開部署。
 
 ### 工程順序
 
-1. 定義版本化 schema、固定卡牌和 evidence fixtures；
-2. 建立完全不依賴 AI 也能玩完的 deterministic battle；
-3. 用 fixture data 串起全部畫面；
-4. 串接 server-side GPT-5.6；
-5. 加入 validation、timeout、retry、fallback 與 event log；
-6. 完整測試兩條 framing 路徑；
-7. 部署公開 Web demo。
+1. 為舊 `Lane`／`Persuasion` 實作寫下移除清單，不邊改邊混用兩套規則；
+2. 建立新版 schemas、兩張藍圖、固定卡與 evidence fixtures；
+3. 實作純函式 deterministic 部署、連線、Challenge、Crack 與 Mastery；
+4. 以單元測試鎖定合法／非法部署、scope 衝突和連線失敗；
+5. 建立 Home → Frame → Blueprint → Build → X-ray → Repair 畫面；
+6. 使用固定 fallback 文字串起全流程；
+7. 測試兩條 framing 路線與手機橫向畫面；
+8. 部署公開 Web demo。
 
 ### Exit gate
 
-- `PRODUCT_SPEC.md` 的 Phase 1 驗收標準全數通過；
+- `PRODUCT_SPEC.md` 的新 Phase 1 驗收標準中，除 AI Structured Output 外的項目全數通過；
 - 連續完成五局，沒有阻塞錯誤；
-- 所有 AI call 都改走 fallback 時，仍可完整遊玩。
+- 同一 event log 產生完全一致的槽位、連線、Crack 與 Mastery；
+- 第一次看到 Build Table 的玩家，能在 30 秒內完成一次合法部署。
 
 ### 停止條件
 
-垂直切片未完成時，不加入第二辯題、第二對手、牌組編輯、獨立卡牌插畫、帳號或 Capacitor 封裝。
+藍圖垂直切片未完成時，不加入 GPT、第二議題、第二對手、牌組編輯、3D、獨立卡牌插畫、帳號或 Capacitor 封裝。
 
-## Phase 2：Competition-ready 打磨
+## Phase 2：GPT-5.6 與 competition-ready 打磨
 
-**成果：** 評審在三分鐘內理解問題、產品價值與 OpenAI 實作。
+**成果：** AI 讓同一套 deterministic 藍圖對玩家的 framing 產生語意反應，而不接管規則。
+
+### AI 整合
+
+- `frame_analysis`、`blueprint_brief`、`adaptive_challenge`、`argument_xray` 與 `repair_comparison` Structured Outputs；
+- server-side gateway、runtime validation、timeout、retry 與策展 fallback；
+- AI Challenge 必須對應已存在的 challenge ID 和 target ID，不能創造新規則；
+- 可信 evidence pack 與來源限制顯示；
+- 不含多餘個資的 sanitized logs 與 request budget。
 
 ### 產品打磨
 
-- 新手引導與卡牌情境說明；
-- 出牌、反駁、Combo、戰線衝擊動畫；
+- 槽位高亮、卡牌部署、連線建立、Challenge 與 Crack 動畫；
+- 點擊選槽與 drag-and-drop 的等價操作；
 - 完整 loading、empty、offline 與 error state；
 - 對比、鍵盤焦點、reduced motion 與觸控尺寸；
-- 桌面／平板橫向優化及可用的手機橫向畫面；
-- 英文預設與繁中切換；
-- 簡明 AI disclosure 與內容回報入口。
-
-### 可靠性
-
-- Structured Output schema tests；
-- deterministic scoring tests；
-- 完整流程測試；
-- 可穩定錄影的 demo fixture mode；
-- 基本 rate limit 與 request budget；
-- 不含多餘個資的 sanitized logs。
+- 穩定可錄影的 fixture mode。
 
 ### 影響證據
 
 - 邀請 3–5 位首次玩家完成測試；
-- 記錄完成率、花費時間、能否指出弱點與 retry 後改善；
-- 修正最常見的三個阻塞點；
-- 如實呈現小樣本結果，不誇大。
+- 記錄首次部署時間、完成率、能否說明一條連線，以及 repair 後是否改善；
+- 修正最常見的三個理解阻塞；
+- 如實呈現小樣本結果，不誇大學習效果。
 
 ### 提交包
 
 - 公開 demo URL；
 - 公開或開放評審存取的 repository；
-- 英文 README，包含 setup、architecture、sample data 與 fallback mode；
+- 英文 README，包含 setup、architecture、sample data、fallback mode 與舊版轉向說明；
 - 三分鐘內、含英文旁白或字幕的公開 YouTube demo；
 - Codex 與 GPT-5.6 使用說明；
 - `/feedback` Codex Session ID；
@@ -106,6 +104,7 @@ Exit gate：
 
 ### Exit gate
 
+- AI 全部改走 fallback 時仍可完整遊玩；
 - 首次玩家在五分鐘內完成；
 - demo 故事在 2:40 內講完；
 - repository setup 不需口頭說明；
@@ -113,73 +112,54 @@ Exit gate：
 
 ## Phase 3：只選一個額外亮點
 
-**成果：** 不影響提交穩定性的前提下，再增加一項評審能看見的差異。
-
-Phase 1 已經要求兩種 framing 改變戰局，所以這裡不重複列 framing divergence。
+**成果：** 不影響提交穩定性的前提下，增加一項能在 demo 裡看見的差異。
 
 優先順序：
 
-1. **第二名 AI 對手**：Evidence Maximalist 或 Freedom Advocate，讓相同 framing 需要不同打法；
-2. **分享結果卡**：輸出改寫後命題、最強招式、學到的技巧與改善前後；
-3. **受限自訂主張**：只允許教育／科技題目，含 safety screening 與 fallback。
+1. **第二張任務藍圖**：相同主題、不同判準，證明內容架構可擴展；
+2. **可分享的 Blueprint Card**：輸出最終藍圖、最強連線與 repair 學習；
+3. **第二名審查者**：Evidence Maximalist，專門挑戰證據 scope 與來源。
 
-Exit gate：
-
-- 選中的功能能出現在 demo，或明確提高一項評分；
-- 核心流程穩定性與提交工作不受影響。
-
-立即停止條件：
-
-- 核心流程出現阻塞 bug；
-- 尚無部署網址；
-- README 或影片未完成；
-- AI output 不穩定；
-- 尚未完成外部測試；
-- demo 超過三分鐘。
+立即停止條件：尚無部署網址、尚未完成外部測試、AI output 不穩定、README／影片未完成，或 demo 超過三分鐘。
 
 ## Phase 4：賽後 Beta
 
-**成果：** 驗證玩家是否願意在單一策展 demo 之外持續使用。
-
-- 5–10 個策展辯題；
-- 內容 schema 與內部編輯器；
-- 多種難度和對手人格；
-- 選配帳號與跨裝置進度；
-- 個人技巧歷史和弱點推薦；
-- evidence pack 維護流程；
-- 以 Capacitor 封裝 iOS／Android；
+- 5–10 個策展主題與多張藍圖；
+- 進階藍圖：多理由、衝突證據、替代解釋；
+- 藍圖難度、對手 persona 與逐步解鎖；
+- 選配帳號、本機進度與跨裝置同步；
+- 技能歷史、缺口類型與下一張推薦藍圖；
+- evidence pack 維護流程與內部編輯器；
+- Capacitor iOS／Android 封裝；
 - 隱私、刪除、AI 回報與商店 metadata。
 
 ## Phase 5：教育產品化
 
-**成果：** 學習效果得到初步證明後，支援正式課堂使用。
-
 - 教師與班級帳號；
-- 作業建立；
-- 班級常見錯誤和技巧報告；
+- 作業建立與指定藍圖；
+- 班級常見 Crack 與連線錯誤報告；
 - 教師自訂 rubric；
 - 前後測比較；
 - 校園隱私與資料保留設定；
 - 組織計費與名單整合。
 
-## Phase 6：社群與多人模式
+## Phase 6：多人與社群
 
-**成果：** moderation 能力成熟後才加入網路效應。
+只有 moderation 能力成熟後才評估：
 
-- 非同步 PvP；
-- 公開辯題分享；
-- 排名或賽季；
+- 非同步互審藍圖；
+- 公開任務與藍圖分享；
 - 協作建立論證；
-- 檢舉、封鎖、moderation queue、申訴與年齡控制；
-- 安全與延遲通過驗證後才考慮語音。
+- 検舉、封鎖、moderation queue、申訴與年齡控制；
+- 規則和安全驗證完成後再考慮同步 PvP。
 
-## Build Week 日程
+## 重置後時程
 
-| 日期（JST） | 目標 |
+| 順序 | 目標 |
 | --- | --- |
-| 7/17 | 鎖定範圍、schema、fixture 與靜態流程。 |
-| 7/18 | 完成 deterministic end-to-end battle 與 GPT 整合。 |
-| 7/19 | 可靠性、fallback、視覺層級與響應式版面。 |
-| 7/20 | 使用者測試、修正並錄製可用 demo 片段。 |
-| 7/21 | 英文提交材料、README、最終部署與影片。 |
-| 7/22 09:00 | 硬截止；不做最後一刻的新功能。 |
+| Day 1 | 鎖定 schemas、兩張藍圖、卡牌 tags 與舊規則移除清單。 |
+| Day 2 | 完成 deterministic 部署、連線、Challenge、Crack 與 Mastery。 |
+| Day 3 | 重建完整 Web 流程、X-ray 與 Repair。 |
+| Day 4 | GPT-5.6 gateway、Structured Outputs、fallback 與可信 evidence pack。 |
+| Day 5 | 首次玩家測試、可讀性與可存取性修正。 |
+| Day 6 | 公開部署、英文提交材料、影片與最終驗證。 |

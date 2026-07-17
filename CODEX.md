@@ -4,128 +4,96 @@
 
 ## 專案目的
 
-打造一款小而完整、可重玩的辯論策略卡牌遊戲，參加 OpenAI Build Week Education 類別。核心創意是：玩家改變模糊主張的 framing 後，AI 對手、戰線壓力、卡牌價值與賽後教練都必須真的改變。
+打造一款五分鐘、可重玩的論證建構卡牌遊戲，參加 OpenAI Build Week Education 類別。玩家將具體論證卡部署到藍圖槽位，建立語意連線，承受公開 Challenge，並修復審查後的結構缺口。
 
 ## 產品快照
 
-- 名稱：FrameShift: Argument Arena。
-- 副標：Rewrite the debate. Outsmart the AI.
-- 狀態：中文文件已同步；no-AI App 垂直切片可完整遊玩。
-- MVP：一個辯題、一名 The Examiner、固定 10–12 張牌、三條戰線、三回合、Argument X-ray 與一次引導重試。
-- 每回合：四張手牌、3 Focus、最多出兩張；AI 先公開 Intent。
-- 勝負：三戰線取二；平手才比較 deterministic Persuasion。
-- 體驗時間：五分鐘內。
-- 主要玩家：14–22 歲的辯論新手。
+- 名稱：FrameShift: Argument Architect。
+- 副標：Build the argument. Survive the challenge.
+- 方向：參考 AWS Card Clash 的方案填槽學習循環，但使用自有 framing、論證藍圖、Challenge、Crack 與 repair。
+- 成品範圍：一個教育／AI 主題、兩條 framing 路線、The Examiner、16 張固定卡、三回合、Argument X-ray 與 Guided Repair。
+- 藍圖：Claim、Reason、Evidence、Warrant 為固定必要槽；Boundary 依 framing 決定是否必要。
+- 每回合：四張手牌、3 Focus、最多部署兩張；替換已占槽位另加 1 Focus。
+- 結果：必要槽位、三條語意連線與 Crack 由 deterministic engine 計算；Mastery 只表達結構表現。
+- 主要玩家：14–22 歲的論證新手。
+- 實作狀態：可從 Home 完成 framing、三回合建造、X-ray 與 Repair；英文／繁中、桌機／手機橫向均有測試。
 
 ## Repository 結構
 
-- `README.md`：專案入口、文件順序與語言策略。
-- `index.html`：Vite App 入口。
-- `src/App.tsx`：六個主要畫面與前端遊戲流程。
-- `src/game/data.ts`：固定卡牌、framing、手牌和 fallback 內容。
-- `src/game/engine.ts`：deterministic 遊戲規則。
-- `src/styles.css`：資訊戰 UI 與響應式版面。
-- `src/game/engine.test.ts`：規則引擎單元測試。
-- `e2e/game-flow.spec.ts`：完整瀏覽器流程與手機橫向測試。
-- `docs/PRODUCT_PLAN.html`：產品與 Roadmap 視覺化總覽。
-- `docs/PRODUCT_SPEC.md`：產品行為、遊戲規則、畫面與 MVP 驗收。
-- `docs/ROADMAP.md`：交付 Phase、exit gates、停止條件與時程。
-- `docs/ASSET_AND_CARD_GUIDE.md`：卡牌、內容權責、美術與授權。
-- `docs/PLATFORM_AND_RELEASE.md`：Web／mobile 架構、安全、隱私與上架要求。
-- `CODEX.md`：必須隨實作同步的精簡專案記憶。
+- `src/App.tsx`：完整六段玩家流程、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
+- `src/styles.css`：深色工業藍圖視覺、卡牌、連線、動效、響應式與可存取狀態。
+- `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
+- `src/game/data.ts`：兩條 Blueprint、16 張卡、6 個 Challenge、固定手牌與來源資料。
+- `src/game/engine.ts`：合法部署、Focus、連線、Crack、Mastery、repair 的純函式引擎。
+- `src/game/engine.test.ts`：10 個規則測試。
+- `e2e/game-flow.spec.ts`：5 條玩家瀏覽器流程與視覺證據。
+- `docs/PRODUCT_SPEC.md`：現行產品行為與驗收。
+- `docs/ROADMAP.md`：提交前 GPT gateway、部署、外部測試與賽後方向。
+- `docs/ASSET_AND_CARD_GUIDE.md`、`docs/PLATFORM_AND_RELEASE.md`：內容、美術、可存取性與發布邊界。
 
-## 當前架構
+## 當前架構與邊界
 
-- React／TypeScript 響應式 Web App；
-- deterministic、平台中立的 game core；
-- 固定卡牌、辯題與 evidence pack；
-- 目前使用固定 fallback 模擬 AI 語意；下一階段加入 server-side GPT-5.6 gateway 與版本化 Structured Outputs；
-- Build Week 先部署公開 Web demo；
-- Web 穩定後以 Capacitor 封裝 iOS／Android，不採 Expo 作為本次主架構。
+- React／TypeScript／Vite 響應式 Web App；
+- 規則核心不依賴 UI、模型或網路，相同輸入產生相同結果；
+- AI-like 文案目前由策展 fixtures 提供，確保 demo 可離線完成；
+- 未來 AI 只負責 frame analysis、blueprint brief、Challenge 台詞、X-ray 與 repair 解釋；
+- 合法部署、連線、Crack、Mastery 和結果只能由 deterministic engine 決定；
+- 不使用 AWS 服務圖示、Card Clash 卡面、3D 戰場或品牌素材。
 
 ## Build 與執行
 
-- 安裝：`npm install`；
-- 開發：`npm run dev`；
-- 型別：`npm run typecheck`；
-- 單元測試：`npm test`；
-- Production build：`npm run build`；
-- 瀏覽器流程：`npm run test:e2e`；
-- 產品總覽：`docs/PRODUCT_PLAN.html`。
-
-## 已知缺口
-
-- 12 張固定卡已有 demo 數值，但仍需玩家測試後平衡；
-- Evidence 卡目前仍是明確標示的 fixture，提交前必須換成可驗證來源；
-- GPT-5.6 schemas、prompt contracts、server gateway 與 runtime validation 尚未實作；
-- event log 目前只存在前端記憶體，尚未加入匯出或安全 log；
-- 尚未驗證遊戲是否在教育回饋之外也具有策略張力；
-- 尚未建立公開部署、英文提交材料與實際 3–5 人首次玩家測試。
+- 安裝：`npm install`
+- 開發：`npm run dev`
+- 型別：`npm run typecheck`
+- 單元測試：`npm test`
+- Production build：`npm run build`
+- 瀏覽器流程：`npm run test:e2e`
+- 產品總覽：`docs/PRODUCT_PLAN.html`
 
 ## 限制與假設
 
 - 官方截止：2026-07-21 17:00 PDT，即 2026-07-22 09:00 JST；
 - 類別：Education；
-- 評分等權：Technological Implementation、Design、Potential Impact、Quality of the Idea；技術實作是第一個 tie-breaker；
 - 提交需要可運作專案、三分鐘內公開 YouTube demo、repository／README，以及主要開發 task 的 `/feedback` Session ID；
-- 專案負責人單人開發，主要由 Codex 協作，已有活動資格／credits、GitHub repository 與 3–5 位測試者；
-- 開發文件以繁中為唯一主版本；遊戲預設英文、可切換繁中；英文提交文件在中文定稿後產生。
-
-## 優先方向
-
-1. 先建立固定 fixture、schema 與完全不依賴 AI 的完整 battle；
-2. 讓兩種 framing 肉眼可見地改變 AI、戰線和至少一張卡；
-3. 用 Intent、Focus、兩張上限、Combo 與三戰線取二建立策略張力；
-4. 讓一次重試明確改善玩家指出的論證缺口；
-5. 及早保留部署、測試、英文 README、影片與 Devpost 時間。
-
-## 更新流程
-
-有意義的實作前，先更新「預定變更」。完成後立即更新「已完成變更」、「驗證」和「剩餘風險」。產品行為改變時，同一批變更必須同步對應規格。
+- 開發文件以繁中為主；遊戲預設英文、可切換繁中；
+- Build Week 先部署公開 Web demo；Web 穩定後才評估 Capacitor。
 
 ## 預定變更
 
-下一步完成 Phase 1 AI 與內容層：加入 server-side GPT-5.6 Structured Outputs、runtime schema validation、timeout／retry、可信 evidence pack，並部署公開 Web demo。保留現有固定 fallback，確保 API 失敗時仍可完整遊玩。
+下一階段以 competition-ready 為唯一優先：建立公開部署、完成 3–5 人首次玩家測試、錄製 demo；時間允許才加入具 runtime validation、timeout 與 fallback 的 GPT server gateway。AI 整合不得改變既有 deterministic 規則或離線可玩性。
 
 ## 已完成變更
 
-- 建立並審查完整產品文件集；
-- 將開發文件統一為繁體中文主版本；
-- 統一名稱為 FrameShift: Argument Arena；
-- 鎖定 React Web → Capacitor 平台策略；
-- 鎖定英文預設／繁中切換及手機橫向；
-- 補齊四張手牌、3 Focus、每回合兩張、AI Intent、Combo、三戰線取二與平手規則；
-- 補上 The Examiner 的人格與行為邊界；
-- 將玩家 framing 收斂為三個畫面選擇；
-- 移除 Roadmap 中重複的 Phase 3 framing divergence；
-- 定義 `Pivot` 為 Combo 效果而非第七種卡；
-- 以 `main` 為預設分支初始化本機 Git repository，commit 作者使用已設定的 BenmrChen 帳號資料；
-- 建立公開 GitHub repository `BenmrChen/frameshift-argument-arena` 並設定 `origin`；
-- 建立 React／TypeScript／Vite App 和 MIT License；
-- 實作 Home、Framing Workshop、Battle Preview、三回合 Battle、Argument X-ray 與 Retry Comparison；
-- 實作 12 張固定卡、四張手牌、3 Focus、兩張上限、三種論證 Combo、Rebuttal → Pivot、AI Intent 與三戰線取二；
-- 兩種 framing 路線會改變命題、初始壓力、Intent 與強化卡；
-- 實作英文預設、繁中切換、桌面和平板版面及手機橫向版面；
-- 加入 Vitest 規則測試與 Playwright 完整流程測試。
-- 加入 FrameShift SVG favicon，消除瀏覽器資源 404。
+- 以 Blueprint／Slot／Connection／Challenge／Crack／Mastery 完整取代舊三戰線 Lane／Combo／Persuasion 引擎；
+- 實作 Assessment Integrity 與 Fair-use Guardrails 兩條會改變必要槽位、tags、手牌與 Challenge 的 framing 路線；
+- 建立 16 張雙語策展卡、6 個 Challenge、來源與限制可檢查的 Evidence；
+- 實作三回合、4 手牌、3 Focus、兩次行動、替換成本與 Rebuttal 戰術；
+- 完成 Home、Framing、Blueprint Preview、Build Table、回合結算、Argument X-ray 與 Guided Repair；
+- 加入點擊選槽、drag-and-drop、鍵盤焦點、reduced motion、Web Audio、靜音、繁中與手機橫向版；
+- 補上 Rebuttal 戰術測試、framing 判準對任務的可見影響、Evidence modal 的 Escape／焦點行為與藍圖槽位語音標籤；
+- 將手機橫向 Build Table 改為可垂直捲動的可讀版面，不再用 5–8px 字級硬塞單一 viewport；
+- 修正成功結果仍導向 repair 的 UX 矛盾，並讓 repair 完成狀態清楚可辨；
+- 重寫 8 個 Vitest 規則測試與 4 條 Playwright 玩家流程；
+- 同步 README、PRD、Roadmap、素材／平台文件與產品總覽。
 
 ## 驗證
 
-- 逐份閱讀並同步 `README.md`、`CODEX.md`、`docs/*.md` 與 `index.html`；
-- 比對名稱、平台、語言、framing、回合資源、勝負、對手和 Phase 範圍；
-- 使用 Python `HTMLParser` 成功解析 `index.html`；
-- 確認 README 與 HTML 指向的五個本機文件目標都存在；
-- 掃描舊名稱、舊平台衝突、中文優先 UI、舊勝負規則與重複 Phase 3 framing，未發現仍會影響開發的殘留；
-- 初始化本機 Git repository，並在首次 commit 前檢查 staged diff 與 whitespace；
-- `npm run typecheck` 通過；
-- `npm test`：5 個規則引擎測試通過；
-- `npm run build`：Vite production build 成功；
-- `npm run test:e2e`：2 個 Playwright 測試通過，涵蓋語言切換、framing、三回合、X-ray、retry、手機橫向 overflow 與零 console／page errors；
-- 目視檢查 1280×800 battle／retry 和 844×390 手機橫向截圖；retry demo 的 Persuasion 由 32 提升到 38。
+- `npm run typecheck`：通過；
+- `npm test`：1 個檔案、10 個測試全部通過；
+- `npm run build`：Vite production build 成功（JS gzip 約 75.6 kB、CSS gzip 約 8.4 kB）；
+- `npm run test:e2e`：5 條流程全部通過，涵蓋完整藍圖、語意裂痕與 repair、替代 framing、繁中手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
+- 視覺檢查 `artifacts/architect-build.png`、`architect-complete.png`、`architect-repair.png`、`architect-phone.png`、`architect-phone-build.png`；
+- 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
+- `git diff --check` 必須在交付前再次通過。
 
 ## 剩餘風險
 
-- 卡牌數值與難度尚未經外部玩家驗證；
-- AI 語意輸出必須受 schema 與 fallback 約束，避免影響公平與 demo；
-- 時程只允許 Phase 1 加必要 Phase 2，原生封裝與商店上架必須賽後進行；
-- 商店政策具時效性，正式 iOS／Android 送審前必須重新確認。
+- 尚無公開部署網址與真實首次玩家測試；
+- GPT schemas、server gateway、runtime validation 與 request budget 尚未實作，目前使用明確的策展 fallback；
+- 16 張卡的語意與難度仍需以 3–5 位外部玩家校正；
+- Evidence pack 雖有來源與限制，提交前仍應逐張做內容審閱；
+- 正式 iOS／Android 送審前必須重新確認當時商店政策。
+
+## 更新流程
+
+有意義的實作前先更新「預定變更」；完成後立即同步「已完成變更」、「驗證」與「剩餘風險」。產品行為改變時，同一批變更必須同步對應規格。
