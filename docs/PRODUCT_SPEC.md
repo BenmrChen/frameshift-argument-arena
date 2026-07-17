@@ -1,6 +1,6 @@
 # FrameShift 產品規格
 
-狀態：Phase 1 可玩成品基準（deterministic fallback 已實作）
+狀態：`In progress` — Phase 1 可玩垂直切片已實作，competition-ready 驗收尚未完成
 
 最後更新：2026-07-17
 
@@ -24,6 +24,13 @@
 
 玩家不是背定義或追逐抽象數值，而是透過「看見缺口 → 放入元件 → 驗證連線 → 承受反例」的可視化循環，理解一個主張為什麼站得住或倒下。
 
+### 現行實作聲明
+
+- 已實作：完整六段流程、兩條藍圖、16 張卡、三回合 deterministic engine、3D Home／Preview／Build／X-ray、英文與繁中 framing；
+- 部分實作：完整旅程雙語、Repair 前後比較、Crack 位置提示、responsive／accessibility rescue；
+- 尚未通過：真實 GPT-5.6 玩家功能、`scope`／`relation` 連線、公開部署、首次玩家與五分鐘成效；
+- 本文件後續段落描述的是 Approved target。只有在第 11 節對應 acceptance 有程式與證據時，才算 Shipped。
+
 ### 設計參考與邊界
 
 本產品參考 AWS Card Clash 把複雜知識轉成「選擇方案、部署正確卡牌、填滿架構缺口」的互動學習形式。FrameShift 不複製 AWS 的服務、美術、卡面、數值或關卡；自有核心是 framing、論證藍圖、語意連線、AI 質疑與引導式重試。
@@ -35,7 +42,7 @@
 - 14–22 歲的青少年與年輕成人；
 - 沒有或只有少量正式辯論訓練；
 - 能表達立場，但不熟悉 Claim、Evidence 與 Warrant 之間的功能差異；
-- 願意用五分鐘完成一個可視化建構挑戰。
+- 願意嘗試短局、目標在五分鐘內完成的可視化建構挑戰。
 
 ### MVP 學習成果
 
@@ -90,7 +97,7 @@ framing 必須改變真正可玩狀態：藍圖必要槽位、相容 tags、起�
 
 MVP 只支援一個人工策展的教育／AI 主題。自由政治議題、敏感議題及無限制自訂任務，延後到內容安全、證據來源和年齡控制完成後。
 
-## 4. 五分鐘玩家流程
+## 4. 五分鐘目標玩家流程
 
 1. **Mission**：看到模糊主張與本局任務。
 2. **Frame**：AI 指出模糊處、隱藏假設、利害關係人與可用判準。
@@ -126,6 +133,8 @@ Claim、Reason、Evidence 與 Warrant 是所有藍圖的四個必要槽位。Bou
 - **Boundary ↔ Blueprint**：是否真正處理 The Examiner 提出的反例。
 
 連線由 deterministic tags 和策展內容決定。GPT 可以解釋連線，不能宣告一條原本無效的連線為有效。
+
+> 現況差異：目前 engine 只以 shared semantic tags 判定連線，尚未實作本節的 `scope` 與 `relation` 相容性。提交前必須二選一：完成 schema／規則／測試，或把 target 降級為 tag-only 並將 scope／relation 移到後續版本。
 
 ## 6. 回合與對手
 
@@ -184,6 +193,8 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 5. `repair_comparison`：解釋替換前後為什麼改變藍圖結果。
 
 所有回應使用版本化 Structured Outputs，通過 runtime validation 後才能顯示。
+
+> 現況差異：策展 fallback 已存在；server gateway 與玩家可見的 GPT 回應仍在實作。完成前不得在對外文案中聲稱 live AI 已上線。
 
 ### Deterministic rules engine
 
@@ -261,7 +272,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 
 ## 10. 體驗與語言要求
 
-- 第一次遊玩在五分鐘內完成；
+- 第一次遊玩的設計目標為五分鐘內完成；完成公開首次玩家測試前不宣稱已達成；
 - MVP 不強制登入；
 - 評審 demo 優先桌面／平板橫向版；
 - 手機版以橫向操作為主，直向顯示旋轉提示或簡化藍圖；
@@ -273,7 +284,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 
 ## 11. Phase 1 驗收標準
 
-只有全部成立才算完成：
+只有全部成立才算完成；目前 Phase 1 狀態為 `partial`。逐項證據與缺口見 `BUILD_WEEK_FINAL_REVIEW.md`：
 
 - 可從 Home 一路完成 Repair Comparison；
 - 兩種 framing 產生不同的必要槽位、tags 或 Challenge 順序；
@@ -286,7 +297,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 - Evidence 卡不顯示無來源數字；
 - AI 失敗時使用 fallback 且不中斷遊戲；
 - 新玩家不需開發者說明即可完成第一次部署；
-- 有公開可測試網址。（待部署）
+- 有公開可測試網址。（missing）
 
 ## 12. 舊版實作轉換結果
 

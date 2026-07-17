@@ -62,7 +62,7 @@
 
 ## 預定變更
 
-四關提問風暴校準站已完成並通過桌機、1080×1080 與手機橫向流程。下一步優先公開部署與 3–5 位首次玩家測試，觀察玩家是否能在沒有口頭解說時理解四個決策、預測選擇後果並在五分鐘內完成整局；規則與 Blueprint 路由繼續維持 deterministic。
+進行 Build Week 最終 competition-readiness review。這一輪先把文件中的「已規劃、已實作、已驗證」拆開，新增可重用的 spec 撰寫流程與提交清單；實作面優先修正 Repair 後結果回退、Challenge／Crack 未重算、非法部署無說明、繁中流程殘留英文、卡牌語意在小畫面被隱藏，以及 Repair 缺乏 3D 遊戲感等 P0 UX。另加入 server-side GPT-5.6 Structured Outputs gateway 與 deterministic fallback，模型只解釋已由規則引擎確定的結果，不得修改卡牌、連線、Crack、分數或勝負。公開部署、外部首次玩家測試、三分鐘影片與 Devpost 提交仍需真實外部證據，完成前不得標記為 competition-ready。
 
 ## 已完成變更
 

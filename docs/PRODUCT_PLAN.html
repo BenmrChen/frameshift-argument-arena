@@ -272,7 +272,7 @@
       <div>
         <span class="eyebrow"><span class="pulse"></span> OpenAI Build Week · Education</span>
         <h1>Build the argument.<br><span>Grow every idea.</span></h1>
-        <p class="lead">把模糊意見改寫成明確任務，再將正確的論證卡部署到藍圖缺口。framing 決定藍圖，AI 審查者檢驗連線。</p>
+        <p class="lead">把模糊意見改寫成明確任務，再將正確的論證卡部署到藍圖缺口。deterministic engine 判定連線；GPT‑5.6 只負責教練解釋。</p>
         <div class="hero-actions">
         <a class="button primary" href="#roadmap">查看 MVP 路線</a>
           <a class="button secondary" href="PRODUCT_SPEC.md">閱讀完整規格</a>
@@ -280,7 +280,7 @@
       </div>
 
       <aside class="hero-card" aria-label="辯題改寫範例">
-        <div class="question"><small>原始主張</small><strong>「學生用 AI 就是在作弊。」</strong></div>
+        <div class="question"><small>原始提問</small><strong>「學生使用 AI，究竟在什麼情況下才算違規？」</strong></div>
         <div class="arrow">↓</div>
         <div class="frame-grid">
           <div class="frame-row"><small>對象</small><b>正式評量中的學生</b></div>
@@ -300,7 +300,7 @@
         <div class="grid three">
           <article class="panel"><span class="number">1</span><h3>具體問題</h3><p>學生有強烈意見，卻常不知道自己的主張範圍、假設與衡量標準。</p></article>
           <article class="panel"><span class="number">2</span><h3>可操作的結構</h3><p>Claim、Reason、Evidence、Warrant 與 Boundary 各有槽位；放對類型不等於連線有效。</p></article>
-          <article class="panel"><span class="number">3</span><h3>可見的學習</h3><p>GPT‑5.6 審查具體缺口；玩家 repair 一張卡，直接比較連線與 Crack 如何改變。</p></article>
+          <article class="panel"><span class="number">3</span><h3>可見的學習</h3><p>規則引擎標出具體缺口；GPT‑5.6 解釋原因。玩家 repair 一張卡，直接比較連線與 Crack 如何改變。</p></article>
         </div>
       </div>
     </section>
@@ -313,11 +313,11 @@
         </div>
         <div class="loop" aria-label="遊戲核心流程">
           <div class="loop-step"><span>01</span><b>看見模糊主張</b></div><div class="loop-arrow">→</div>
-          <div class="loop-step"><span>02</span><b>AI 拆解問題</b></div><div class="loop-arrow">→</div>
+          <div class="loop-step"><span>02</span><b>校準模糊範圍</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>03</span><b>玩家選擇 framing</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>04</span><b>預覽論證藍圖</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>05</span><b>部署卡牌到槽位</b></div><div class="loop-arrow">→</div>
-          <div class="loop-step"><span>06</span><b>回應 AI Challenge</b></div><div class="loop-arrow">→</div>
+          <div class="loop-step"><span>06</span><b>回應公開 Challenge</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>07</span><b>Argument X-ray</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>08</span><b>Repair 最弱連線</b></div><div class="loop-arrow">→</div>
           <div class="loop-step"><span>09</span><b>比較前後改善</b></div>
@@ -340,7 +340,7 @@
         </div>
 
         <article class="phase-panel active" data-panel="1">
-          <div class="phase-meta"><div><strong>Required</strong><h3>論證藍圖垂直切片</h3><p>一個任務、兩張 framing 藍圖、固定卡池、三回合、X-ray 與一次 Repair。</p></div><div class="gate"><b>Exit gate：</b>連續五局無阻塞；AI 全部 fallback 時仍能玩完。</div></div>
+          <div class="phase-meta"><div><strong>Partial · playable</strong><h3>論證藍圖垂直切片</h3><p>一個任務、兩張 framing 藍圖、固定卡池、三回合、X-ray 與一次 Repair 已可玩；公開部署、完整 Repair 與外部證據尚缺。</p></div><div class="gate"><b>Exit gate：</b>連續五局無阻塞；AI 全部 fallback 時仍能玩完。</div></div>
           <div class="task-list"><div class="task">Blueprint / Slot schema</div><div class="task">無 AI 藍圖引擎</div><div class="task">兩條 framing 路線</div><div class="task">12–16 張固定卡</div><div class="task">四張手牌／3 Focus／兩張上限</div><div class="task">Challenge 與 Crack</div><div class="task">Argument X-ray 與 Repair</div><div class="task">公開部署網址</div></div>
         </article>
 
@@ -365,7 +365,7 @@
       <div class="shell">
         <div class="section-head">
           <div><span class="section-kicker">Blueprint system</span><h2>卡牌填槽，語意連線，質疑留痕。</h2></div>
-          <p>每回合四張手牌、3 Focus、最多部署兩張。完成必要槽位只是第一步；tags、scope 與 relation 還要建立有效連線，並承受 The Examiner 的 Challenge。</p>
+          <p>每回合四張手牌、3 Focus、最多部署兩張。現行版本以策展 shared tags 建立連線；scope 與 relation 是尚未通過驗收的 target，不列為已完成能力。</p>
         </div>
         <div class="cards">
           <article class="game-card" style="--card: var(--blue)"><div class="card-top"><span>② CLAIM</span><span>CLAIM SLOT</span></div><div class="symbol">⚑</div><h3>守住評量效度</h3><p>正式評量應限制完全代做的 AI 使用。</p><span class="tag">assessment · integrity</span></article>
@@ -385,11 +385,11 @@
           <p>先完成瀏覽器版本，再用 Capacitor 包裝 iOS/Android；API 金鑰永遠留在後端。</p>
         </div>
         <div class="architecture">
-          <div class="arch-box"><small>Clients</small><h3>Web · iOS · Android</h3><ul><li>共用 React UI</li><li>觸控、鍵盤、滑鼠</li><li>離線教學與 fallback</li><li>分享、震動、返回手勢</li></ul></div>
+          <div class="arch-box"><small>Now · Client</small><h3>Responsive Web</h3><ul><li>React／Three.js UI</li><li>觸控、鍵盤、滑鼠</li><li>deterministic 離線流程</li><li>iOS／Android 封裝為賽後規劃</li></ul></div>
           <div class="arch-arrow">→</div>
-          <div class="arch-box"><small>Backend</small><h3>安全與狀態閘道</h3><ul><li>帳號與進度</li><li>Rate limit 與預算</li><li>內容檢查與回報</li><li>跨平台 entitlement</li></ul></div>
+          <div class="arch-box"><small>Build Week target</small><h3>Server AI Gateway</h3><ul><li>server-only API key</li><li>輸入限制與 timeout</li><li>Structured Output validation</li><li>策展 fallback</li></ul></div>
           <div class="arch-arrow">→</div>
-          <div class="arch-box"><small>OpenAI</small><h3>GPT‑5.6 Tasks</h3><ul><li>Frame analysis</li><li>Blueprint brief</li><li>Adaptive challenge</li><li>X-ray & repair explanation</li></ul></div>
+          <div class="arch-box"><small>In progress · OpenAI</small><h3>GPT‑5.6 Coaching</h3><ul><li>Mission brief</li><li>X-ray explanation</li><li>Repair comparison</li><li>不得改寫規則結果</li></ul></div>
         </div>
       </div>
     </section>

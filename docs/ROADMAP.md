@@ -1,6 +1,6 @@
 # 交付 Roadmap
 
-狀態：Phase 1 可玩成品完成；進入 competition-ready 收尾
+狀態：Phase 1 可玩垂直切片完成；exit gate 未通過，Phase 2 competition-ready 收尾進行中
 
 最後更新：2026-07-17
 
@@ -25,9 +25,9 @@ Exit gate：
 - 所有文件對名稱、玩家流程、藍圖槽位、回合資源、完成條件、AI 權限與 non-goals 描述一致；
 - README、PRD 與 `CODEX.md` 對已實作功能與剩餘風險描述一致。
 
-## Phase 1：無 AI 的藍圖核心（可玩成品完成；公開部署與外部測試待辦）
+## Phase 1：無 AI 的藍圖核心（partial）
 
-**成果：** 一個不依賴模型、可完整玩完的論證建構垂直切片。
+**成果：** 已有一個不依賴模型、可完整玩完的論證建構垂直切片；但完整 repair comparison、`scope`／`relation`、非法部署回饋、公開部署與外部測試尚未通過，因此 Phase 1 不標記 complete。
 
 ### 必做
 
@@ -56,7 +56,7 @@ Exit gate：
 
 ### Exit gate
 
-- `PRODUCT_SPEC.md` 的新 Phase 1 驗收標準中，除 AI Structured Output 外的項目全數通過；
+- `PRODUCT_SPEC.md` 的 Phase 1 驗收標準中，除明確移到 Phase 2 的 AI Structured Output 外，其餘項目全數有程式與證據；
 - 連續完成五局，沒有阻塞錯誤；
 - 同一 event log 產生完全一致的槽位、連線、Crack 與 Mastery；
 - 第一次看到 Build Table 的玩家，能在 30 秒內完成一次合法部署。
@@ -69,7 +69,7 @@ Exit gate：
 
 **成果：** AI 讓同一套 deterministic 藍圖對玩家的 framing 產生語意反應，而不接管規則。
 
-### AI 整合
+### AI 整合（進行中）
 
 - `frame_analysis`、`blueprint_brief`、`adaptive_challenge`、`argument_xray` 與 `repair_comparison` Structured Outputs；
 - server-side gateway、runtime validation、timeout、retry 與策展 fallback；
@@ -98,7 +98,7 @@ Exit gate：
 - 公開 demo URL；
 - 公開或開放評審存取的 repository；
 - 英文 README，包含 setup、architecture、sample data、fallback mode 與舊版轉向說明；
-- 三分鐘內、含英文旁白或字幕的公開 YouTube demo；
+- 三分鐘內、含 voiceover 的公開 YouTube demo；字幕可輔助理解，但不能取代旁白；
 - Codex 與 GPT-5.6 使用說明；
 - `/feedback` Codex Session ID；
 - Devpost Education 類別及完整英文提交文案。
@@ -110,6 +110,8 @@ Exit gate：
 - demo 故事在 2:40 內講完；
 - repository setup 不需口頭說明；
 - 沒有已知 P0／P1 問題。
+
+目前 exit gate：**未通過**。詳細缺口、競賽規則與完成證據見 `BUILD_WEEK_FINAL_REVIEW.md`；可執行清單見根目錄 `TODOS.md`。
 
 ## Phase 3：只選一個額外亮點
 

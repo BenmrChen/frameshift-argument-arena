@@ -1,26 +1,44 @@
 # FrameShift: Argument Architect
 
-FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先闖過四場「提問風暴」，用具體例子、選擇後果與 Nova 即時回饋把模糊意見校準成任務，再將 Claim、Reason、Evidence、Warrant 與 Boundary 卡放進藍圖，透過三回合友善提問學會檢查並修復論證裂痕。
+> Build Week status: playable 3D vertical slice; final competition-readiness work is in progress. Public deployment, first-player evidence, and the final submission video are not complete yet.
 
 **Build the argument. Grow every idea.**
+
+## Build Week summary (English)
+
+FrameShift is a short, replayable argument-building game for the OpenAI Build Week Education category. Players first turn a vague opinion into a precise mission, then construct a Claim → Reason → Evidence → Warrant blueprint, survive visible challenges, inspect structural cracks, and repair the weakest part of their argument.
+
+The game combines a bright, original Three.js learning world with a deterministic TypeScript rules engine. GPT-5.6 is being integrated as a server-side Coach Nova explanation layer: it can personalize mission briefs, X-ray feedback, and repair coaching, but it can never change card legality, connections, cracks, mastery, or completion. The complete game remains playable through curated fallback content when the model, network, or API key is unavailable.
+
+Current evidence:
+
+- Playable Home → Calibration → Blueprint Preview → three-round Build → Argument X-ray → Repair journey;
+- two framing routes, 16 curated bilingual cards, six challenges, deterministic scoring, unit tests, and Playwright flows;
+- original model-first 3D academy using locally hosted CC0 assets with recorded provenance;
+- responsive desktop and phone-landscape interaction, click, drag-and-drop, keyboard focus, and reduced-motion support;
+- remaining submission blockers and their evidence gates are tracked in [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md) and [`TODOS.md`](TODOS.md).
+
+## 中文簡介
+
+FrameShift 是一款為 OpenAI Build Week Education 類別設計、以五分鐘為目標的論證建構遊戲。玩家先闖過四場「提問風暴」，用具體例子、選擇後果與 Nova 即時回饋把模糊意見校準成任務，再將 Claim、Reason、Evidence、Warrant 與 Boundary 卡放進藍圖，透過三回合友善提問學會檢查並修復論證裂痕。
 
 ## 已完成的可玩內容
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
 - 四關式 Framing 校準站：一次只解一個問題，依序鎖定行為、場景、勝利條件與立場，清晰度達到 4/4 才能生成藍圖；
-- 每個 framing 選項都顯示具體例子、規則後果與 Nova 回饋，任務句會隨答案逐步成形，英文與繁中內容完全分流；
+- 每個 framing 選項都顯示具體例子、規則後果與 Nova 回饋，任務句會隨答案逐步成形；framing 已完整雙語，其餘旅程仍在清除硬編碼英文；
 - 模型驅動的 Three.js Idea Archipelago 與 Argument Workshop：透視鏡頭、即時光影、3D Coach Nova、五座可建造論證紀念物、不透明施工模型與邊緣 HUD；
 - 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
 - 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
 - deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；
 - 點擊選槽與 drag-and-drop、鍵盤焦點、reduced motion、Web Audio 回饋與靜音；
-- 英文預設、繁體中文切換、桌機與手機橫向響應式介面；
+- 英文預設、繁體中文切換、桌機與手機橫向響應式介面；完整旅程本地化目前標記為 partial；
 - 有來源與限制說明的 Evidence 卡，以及完全離線可玩的策展 fallback。
 
 產品只參考 AWS Card Clash「選擇方案、將正確卡牌放入缺口、完成結構」的互動學習循環，不複製 AWS 的服務、卡牌、關卡、美術或數值。FrameShift 的自有機制是 framing、論證藍圖、語意連線、公開 Challenge、Crack 與引導式 repair。
 
-## 本機執行
+## Setup and local development / 本機執行
 
 需要近期 Node.js 與 npm。
 
@@ -38,6 +56,8 @@ npm run build
 npm run test:e2e
 ```
 
+The deterministic fixture path needs no account, network request, or sample-data import. A live GPT request requires a server-side `OPENAI_API_KEY`; never expose that key through a `VITE_` environment variable or browser code. See the AI section below for fallback behavior.
+
 ## 架構
 
 - `src/App.tsx`：六段玩家流程、四關校準狀態、雙語 UI、音效、拖放／點擊互動與狀態管理。
@@ -49,20 +69,38 @@ npm run test:e2e
 - `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
 - `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
 
-## AI 與證據邊界
+## GPT-5.6, Codex, and deterministic boundaries
 
-目前成品刻意使用 deterministic engine 與策展文字，因此即使沒有模型、網路或 API key，也能穩定完成整局。下一階段可加入 GPT server gateway，負責 framing、Challenge 和 X-ray 的語意表達；模型不得修改 Focus、卡牌欄位、連線、Crack、Mastery 或勝負。
+FrameShift separates adjudication from explanation:
+
+- the deterministic engine is authoritative for Focus, card placement, connections, challenges, cracks, mastery, completion, and replay;
+- GPT-5.6 receives a sanitized snapshot and may only return versioned, runtime-validated coaching text;
+- the OpenAI API is called from a server-side gateway; the API key is never shipped to the browser;
+- timeout, refusal, invalid schema, rate limit, offline, and missing-key states fall back to curated copy without interrupting the game.
+
+The live GPT path is currently being finalized. Until its contract tests and visible UI pass, the project must be described as using the deterministic curated fallback—not as a shipped live-AI product.
+
+Codex was used for product and engineering review, the argument-game pivot, deterministic rules and tests, the original 3D interaction layer, localization and responsive QA, asset/license tracing, and this final Build Week readiness audit. The submission will include the primary Codex task `/feedback` Session ID after the final public build is verified.
 
 Evidence 卡只顯示已策展來源與適用限制。Mastery 衡量論證結構，不宣告玩家的現實立場為真。
+
+## Build Week change scope
+
+The repository history documents the Build Week work: the initial no-AI vertical slice, the pivot from a three-lane score game to Argument Architect, the bright 3D academy, the four-step calibration game, and the final competition-readiness fixes. Important decisions and verification evidence are kept in [`CODEX.md`](CODEX.md); remaining work is never presented as shipped.
 
 ## 文件
 
 1. [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)：現行產品行為與驗收標準。
 2. [`docs/ROADMAP.md`](docs/ROADMAP.md)：提交前與賽後開發順序。
-3. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡牌、藍圖、內容權責與素材規範。
-4. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：平台、可存取性、隱私與發布要求。
-5. [`DESIGN.md`](DESIGN.md)：模型、構圖、色彩、字體、動態與視覺驗收規格。
-6. [`CREDITS.md`](CREDITS.md)：第三方 3D 素材來源與授權。
-7. [`CODEX.md`](CODEX.md)：與程式同步的工程記憶。
+3. [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md)：競賽完成度、官方 gate、風險與首次玩家證據。
+4. [`docs/SPEC_AUTHORING_GUIDE.md`](docs/SPEC_AUTHORING_GUIDE.md)：如何撰寫、審查、驗收與維護 spec。
+5. [`TODOS.md`](TODOS.md)：依 P0／P1／P2 排序的可執行工作。
+6. [`docs/ASSET_AND_CARD_GUIDE.md`](docs/ASSET_AND_CARD_GUIDE.md)：卡牌、藍圖、內容權責與素材規範。
+7. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：平台、可存取性、隱私與發布要求。
+8. [`DESIGN.md`](DESIGN.md)：模型、構圖、色彩、字體、動態與視覺驗收規格。
+9. [`CREDITS.md`](CREDITS.md)：第三方 3D 素材來源與授權。
+10. [`CODEX.md`](CODEX.md)：與程式同步的工程記憶。
+
+Third-party asset provenance and licenses are documented in [`CREDITS.md`](CREDITS.md), [`docs/asset-manifest.csv`](docs/asset-manifest.csv), and the checked-in license files. Repository code is covered by [`LICENSE`](LICENSE).
 
 開發文件以繁體中文為主；遊戲預設英文並可切換繁中。
