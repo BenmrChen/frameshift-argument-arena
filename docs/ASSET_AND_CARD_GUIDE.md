@@ -166,15 +166,15 @@ file,title,author,source_url,license,downloaded_at,modified
 
 ## 9. 美術方向
 
-採用「論證藍圖桌」而不是中世紀戰鬥或 AWS 風格：
+採用「sunny learning playground」而不是中世紀戰鬥、暗色賽博科技或 AWS 品牌風格：
 
-- 深海軍藍或炭黑底色；
-- 藍圖格線、節點、連接端口、範圍框與審查記號；
-- 電光藍、青、綠、金、紫作為槽位 accents，珊瑚紅只表示 Challenge／Crack；
-- The Examiner 像審查者或教練，冷靜、精準、略具壓迫感，但不恐怖；
-- 動畫只表現部署、連線、質疑、斷裂與修復的因果；
+- 白天天空、浮島、草地、雲朵、彩虹與奶油白卡片；
+- 天空藍、草綠、陽光黃、珊瑚橘與葡萄紫作為槽位 accents，錯誤紅只做短暫提醒；
+- The Examiner 在玩家介面化身 Coach Nova：圓滾滾、有表情、像可靠的學習夥伴；
+- 卡片與面板使用粗圓角、柔和陰影和大字，避免黑色玻璃、細密線框與多層科技儀表；
+- 動畫以輕量彈跳、漂浮和連線回饋表現部署、提問與修復的因果；
 - 英文與繁中都必須在卡面與槽位上高可讀。
 
-目前 WebGL 場景全部由 `src/Arena3D.tsx` 的原創幾何 mesh 與程式材質生成，repo 內沒有外部 `.glb/.gltf/.fbx/.obj/.blend` 或 texture pack。若後續加入模型，必須存入 `public/assets/original/` 或對應授權資料夾，並在 manifest 記錄來源與授權；DOM 槽位仍是互動與可存取性的唯一權威層。
+目前 WebGL 場景全部由 `src/Arena3D.tsx` 的原創幾何 mesh 與程式材質生成，包括 Coach Nova、浮島、雲、彩虹、樹、積木槽與粒子。外部模型是選配；若後續加入，必須存入 `public/assets/original/` 或對應授權資料夾並記錄授權。DOM 槽位仍是互動與可存取性的唯一權威層。
 
 若使用 AI 生成插畫，只生成無文字圖像。卡名、規則、任務語意、槽位和連線狀態永遠由 HTML 疊加。

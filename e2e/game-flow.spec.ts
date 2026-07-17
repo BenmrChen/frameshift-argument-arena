@@ -30,7 +30,7 @@ async function startDefaultMission(page: import('@playwright/test').Page, captur
   await expectWebglArena(page)
   if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-preview.png', fullPage: true })
   await page.getByRole('button', { name: /Enter build table|Begin clash/ }).click()
-  await expect(page.getByRole('heading', { name: /Build table|Argument Clash/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Build table|Argument Clash|Idea Playground/ })).toBeVisible()
   await expectWebglArena(page)
 }
 
@@ -40,7 +40,7 @@ async function place(page: import('@playwright/test').Page, card: RegExp, slot: 
 }
 
 async function deployAndContinue(page: import('@playwright/test').Page, final = false, capturePath?: string) {
-  await page.getByRole('button', { name: /Deploy turn/ }).click()
+  await page.getByRole('button', { name: /Deploy turn|Play this turn/ }).click()
   await expect(page.getByRole('heading', { name: /Challenge resolved|Crack detected/ })).toBeVisible()
   if (capturePath) {
     await page.waitForTimeout(400)
@@ -144,7 +144,7 @@ test('renders the Traditional Chinese mission arena at the reported desktop size
   expect(previewOverflow).toBe(false)
   await page.screenshot({ path: 'artifacts/architect-arena-preview-zh.png', fullPage: true })
   await page.getByRole('button', { name: /開始對決/ }).click()
-  await expect(page.getByRole('heading', { name: '論證對決' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '想法遊樂場' })).toBeVisible()
   await expectWebglArena(page)
   await page.screenshot({ path: 'artifacts/architect-arena-build-zh.png', fullPage: true })
   expect(errors).toEqual([])

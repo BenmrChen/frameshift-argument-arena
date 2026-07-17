@@ -14,11 +14,11 @@ type Arena3DProps = {
 }
 
 const slotColors: Record<SlotType, number> = {
-  claim: 0x58b9ff,
-  reason: 0x78e59a,
-  evidence: 0xffbe46,
-  warrant: 0xc095ff,
-  boundary: 0x42ddcf,
+  claim: 0x5ab6ff,
+  reason: 0x62d887,
+  evidence: 0xffbd4a,
+  warrant: 0xa983ed,
+  boundary: 0x39c9bd,
 }
 
 const slotPositions: Record<Exclude<SlotType, 'rebuttal'>, [number, number, number]> = {
@@ -30,20 +30,20 @@ const slotPositions: Record<Exclude<SlotType, 'rebuttal'>, [number, number, numb
 }
 
 function material(color: number, emissive = color, intensity = .12) {
-  return new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, metalness: .72, roughness: .28 })
+  return new THREE.MeshStandardMaterial({ color, emissive, emissiveIntensity: intensity, metalness: .04, roughness: .62 })
 }
 
 function edgedBox(size: [number, number, number], color: number, opacity = 1) {
   const group = new THREE.Group()
   const geometry = new THREE.BoxGeometry(...size)
-  const surface = material(0x071a20, color, .2)
+  const surface = material(new THREE.Color(color).lerp(new THREE.Color(0xffffff), .72).getHex(), color, .05)
   surface.transparent = opacity < 1
   surface.opacity = opacity
   const box = new THREE.Mesh(geometry, surface)
   box.castShadow = true
   box.receiveShadow = true
   group.add(box)
-  const edgeMaterial = new THREE.LineBasicMaterial({ color, transparent: true, opacity: .85 })
+  const edgeMaterial = new THREE.LineBasicMaterial({ color: new THREE.Color(color).multiplyScalar(.72), transparent: true, opacity: .55 })
   group.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry), edgeMaterial))
   return group
 }
@@ -52,51 +52,95 @@ function buildExaminer() {
   const examiner = new THREE.Group()
   examiner.name = 'examiner'
 
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.7, 1.9, 6), material(0x101c25, 0xff4f48, .08))
-  torso.position.y = 1.05
-  torso.castShadow = true
-  examiner.add(torso)
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.28, 32, 24), material(0x6fd7c1, 0x6fd7c1, .04))
+  body.scale.set(1, 1.08, .86)
+  body.position.y = 1.2
+  body.castShadow = true
+  examiner.add(body)
 
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(1.06, .12, 8, 6), material(0x2b3039, 0xff665c, .45))
-  collar.rotation.x = Math.PI / 2
-  collar.position.y = 1.92
-  examiner.add(collar)
+  const belly = new THREE.Mesh(new THREE.SphereGeometry(.86, 28, 18), material(0xfff9e9, 0xffffff, .02))
+  belly.scale.set(1, 1.05, .28)
+  belly.position.set(0, 1.16, .84)
+  examiner.add(belly)
 
-  const head = new THREE.Mesh(new THREE.DodecahedronGeometry(.9, 0), material(0x111923, 0xff544d, .16))
-  head.scale.set(.83, 1.05, .76)
-  head.position.y = 2.72
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.02, 32, 24), material(0xffd86a, 0xffd86a, .03))
+  head.scale.set(1.06, .94, .94)
+  head.position.y = 2.75
   head.castShadow = true
   examiner.add(head)
 
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(1.05, .16, .12), material(0xff897f, 0xff3b32, 2.8))
-  visor.name = 'examiner-visor'
-  visor.position.set(0, 2.83, .69)
-  examiner.add(visor)
+  const facePatch = new THREE.Mesh(new THREE.SphereGeometry(.78, 28, 18), material(0xfff9e9, 0xffffff, .02))
+  facePatch.scale.set(1, .72, .2)
+  facePatch.position.set(0, 2.65, .88)
+  examiner.add(facePatch)
 
-  for (let index = -1; index <= 1; index += 1) {
-    const crest = new THREE.Mesh(new THREE.ConeGeometry(.16, .95 + (index === 0 ? .35 : 0), 4), material(0x5d1f28, 0xff5048, .72))
-    crest.position.set(index * .34, 3.73 + (index === 0 ? .18 : 0), 0)
-    examiner.add(crest)
-  }
+  ;[-1, 1].forEach((side) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 14), material(0x32485f, 0x32485f, .05))
+    eye.name = side < 0 ? 'coach-eye-left' : 'coach-eye-right'
+    eye.position.set(side * .32, 2.76, 1.06)
+    eye.scale.set(1, 1.2, .45)
+    examiner.add(eye)
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 10), material(0xff8c91, 0xff8c91, .04))
+    cheek.position.set(side * .56, 2.5, 1.01)
+    cheek.scale.set(1.35, .62, .35)
+    examiner.add(cheek)
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(.3, 20, 14), material(0xffc956, 0xffc956, .03))
+    ear.position.set(side * .93, 2.84, .08)
+    examiner.add(ear)
+    const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .86, 8, 16), material(0x55c4b0, 0x55c4b0, .03))
+    arm.position.set(side * 1.24, 1.35, .04)
+    arm.rotation.z = side * -.58
+    arm.castShadow = true
+    examiner.add(arm)
+  })
 
-  const leftShoulder = new THREE.Mesh(new THREE.BoxGeometry(1.45, .34, 1), material(0x151f29, 0xff6257, .1))
-  leftShoulder.rotation.z = -.18
-  leftShoulder.position.set(-1.35, 1.55, 0)
-  leftShoulder.castShadow = true
-  examiner.add(leftShoulder)
-  const rightShoulder = leftShoulder.clone()
-  rightShoulder.rotation.z = .18
-  rightShoulder.position.x = 1.35
-  examiner.add(rightShoulder)
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(.27, .045, 8, 32, Math.PI), material(0x32485f, 0x32485f, .04))
+  smile.position.set(0, 2.55, 1.085)
+  smile.rotation.z = Math.PI
+  examiner.add(smile)
 
-  const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(1.75, .035, 8, 64),
-    new THREE.MeshBasicMaterial({ color: 0xff665d, transparent: true, opacity: .48 }),
-  )
-  halo.rotation.x = Math.PI / 2
-  halo.position.y = 2.35
-  examiner.add(halo)
+  const antenna = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .58, 12), material(0x526b83, 0x526b83, .02))
+  antenna.position.set(0, 3.82, 0)
+  antenna.rotation.z = -.12
+  examiner.add(antenna)
+  const antennaTip = new THREE.Mesh(new THREE.SphereGeometry(.17, 16, 12), material(0xff7c78, 0xff7c78, .25))
+  antennaTip.name = 'coach-light'
+  antennaTip.position.set(-.035, 4.12, 0)
+  examiner.add(antennaTip)
+
+  const badge = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .08, 20), material(0x6f83e8, 0x6f83e8, .08))
+  badge.rotation.x = Math.PI / 2
+  badge.position.set(0, 1.3, 1.13)
+  examiner.add(badge)
   return examiner
+}
+
+function buildCloud(scale = 1) {
+  const cloud = new THREE.Group()
+  ;[
+    [-.55, 0, 0, .58], [0, .2, 0, .78], [.62, 0, 0, .55], [.12, -.1, .12, .72],
+  ].forEach(([x, y, z, radius]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(radius as number, 20, 14), material(0xffffff, 0xffffff, .03))
+    puff.position.set(x as number, y as number, z as number)
+    puff.castShadow = true
+    cloud.add(puff)
+  })
+  cloud.scale.setScalar(scale)
+  return cloud
+}
+
+function buildTree(color: number) {
+  const tree = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13, .19, 1.05, 10), material(0xb98258, 0xb98258, .02))
+  trunk.position.y = .42
+  trunk.castShadow = true
+  tree.add(trunk)
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(.68, 20, 16), material(color, color, .02))
+  crown.scale.set(1, .9, 1)
+  crown.position.y = 1.25
+  crown.castShadow = true
+  tree.add(crown)
+  return tree
 }
 
 export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, className = '' }: Arena3DProps) {
@@ -125,21 +169,21 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     host.appendChild(renderer.domElement)
 
     const scene = new THREE.Scene()
-    scene.fog = new THREE.FogExp2(mode === 'result' ? 0x061b19 : 0x031219, .038)
-    const camera = new THREE.PerspectiveCamera(42, 1, .1, 100)
+    scene.fog = new THREE.FogExp2(0xccefff, .024)
+    const camera = new THREE.PerspectiveCamera(39, 1, .1, 100)
     const cameraPositions: Record<ArenaMode, [number, number, number]> = {
-      home: [7.8, 5.2, 11.5],
-      preview: [0, 7.3, 11.5],
-      build: [0, 7.7, 10.4],
-      result: [0, 7.8, 10.8],
-      repair: [0, 7.2, 10.2],
+      home: [7.5, 4.9, 12.5],
+      preview: [0, 7.1, 12.4],
+      build: [0, 7.5, 11.4],
+      result: [0, 7.4, 11.8],
+      repair: [0, 7.2, 11.4],
     }
     camera.position.set(...cameraPositions[mode])
     camera.lookAt(0, .25, -.4)
 
-    scene.add(new THREE.HemisphereLight(0x8eeeff, 0x061016, 1.45))
-    const keyLight = new THREE.DirectionalLight(0xffd38c, 3.4)
-    keyLight.position.set(5, 10, 7)
+    scene.add(new THREE.HemisphereLight(0xeafaff, 0x77b95e, 2.9))
+    const keyLight = new THREE.DirectionalLight(0xfff3c4, 4.2)
+    keyLight.position.set(-5, 11, 7)
     keyLight.castShadow = true
     keyLight.shadow.mapSize.set(1024, 1024)
     keyLight.shadow.camera.left = -10
@@ -147,47 +191,71 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     keyLight.shadow.camera.top = 10
     keyLight.shadow.camera.bottom = -10
     scene.add(keyLight)
-    const cyanLight = new THREE.PointLight(0x45f3dc, 18, 18, 2)
+    const cyanLight = new THREE.PointLight(0x67d9ff, 12, 18, 2)
     cyanLight.position.set(-4, 3, 2)
     scene.add(cyanLight)
-    const enemyLight = new THREE.PointLight(result === 'success' ? 0x51f3c8 : 0xff544d, 22, 14, 2)
+    const enemyLight = new THREE.PointLight(result === 'crack' ? 0xffa36f : 0xffdd75, 14, 14, 2)
     enemyLight.position.set(0, 3.5, -5)
     scene.add(enemyLight)
 
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(13, 72), material(0x05131a, 0x083b43, .06))
-    floor.rotation.x = -Math.PI / 2
-    floor.position.y = -.31
-    floor.receiveShadow = true
-    scene.add(floor)
-    const grid = new THREE.GridHelper(24, 28, 0x2eccc0, 0x16454a)
-    grid.position.y = -.29
-    const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material]
-    gridMaterials.forEach((item) => { item.transparent = true; item.opacity = .28 })
-    scene.add(grid)
+    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 5.35, 2.5, 12), material(0xe5b980, 0xe5b980, .02))
+    islandBase.position.y = -1.55
+    islandBase.receiveShadow = true
+    islandBase.castShadow = true
+    scene.add(islandBase)
+    const grassTop = new THREE.Mesh(new THREE.CylinderGeometry(7.68, 7.45, .45, 12), material(0x83d46f, 0x83d46f, .03))
+    grassTop.position.y = -.12
+    grassTop.receiveShadow = true
+    scene.add(grassTop)
 
-    const platform = new THREE.Mesh(new THREE.CylinderGeometry(6.15, 6.7, .62, 8), material(0x071b22, 0x36d5c8, .16))
-    platform.position.y = -.02
+    const path = new THREE.Mesh(new THREE.CircleGeometry(6.35, 64), material(0xfff3cf, 0xfff3cf, .02))
+    path.rotation.x = -Math.PI / 2
+    path.position.y = .12
+    path.receiveShadow = true
+    scene.add(path)
+
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(5.72, 5.95, .5, 32), material(0xfffbef, 0xffffff, .03))
+    platform.position.y = .13
     platform.receiveShadow = true
     platform.castShadow = true
     scene.add(platform)
-    const platformRing = new THREE.Mesh(new THREE.TorusGeometry(5.9, .045, 8, 96), new THREE.MeshBasicMaterial({ color: 0x58f4df, transparent: true, opacity: .72 }))
+    const platformRing = new THREE.Mesh(new THREE.TorusGeometry(5.45, .075, 10, 96), new THREE.MeshBasicMaterial({ color: 0x65c7ed, transparent: true, opacity: .62 }))
     platformRing.rotation.x = Math.PI / 2
-    platformRing.position.y = .31
+    platformRing.position.y = .41
     scene.add(platformRing)
 
-    for (let x = -10; x <= 10; x += 4) {
-      const tower = new THREE.Mesh(new THREE.BoxGeometry(.42, 3.8 + Math.abs(x % 3), .42), material(0x07151c, x < 0 ? 0x2bc5c0 : 0xff9d4c, .18))
-      tower.position.set(x, 1.6, -8 - Math.abs(x) * .14)
-      tower.castShadow = true
-      scene.add(tower)
-      const cap = new THREE.Mesh(new THREE.OctahedronGeometry(.26), new THREE.MeshBasicMaterial({ color: x < 0 ? 0x58f4df : 0xffb252 }))
-      cap.position.set(x, tower.position.y + tower.geometry.parameters.height / 2 + .28, tower.position.z)
-      scene.add(cap)
-    }
+    ;[
+      [-6.4, -.1, -4.4, 0x67c786], [-5.2, -.1, -6.2, 0x7fd56f], [5.8, -.1, -4.9, 0x6bcf91], [6.8, -.1, -6.5, 0x93d56c],
+    ].forEach(([x, y, z, color], index) => {
+      const tree = buildTree(color)
+      tree.position.set(x, y, z)
+      tree.scale.setScalar(index % 2 ? .82 : 1.06)
+      scene.add(tree)
+    })
+
+    const clouds: THREE.Group[] = []
+    ;[
+      [-6.8, 6.2, -8, 1.2], [6.4, 5.4, -9, .95], [1.5, 7.4, -13, 1.45],
+    ].forEach(([x, y, z, scale]) => {
+      const cloud = buildCloud(scale)
+      cloud.position.set(x, y, z)
+      scene.add(cloud)
+      clouds.push(cloud)
+    })
+
+    const rainbow = new THREE.Group()
+    ;[0xff7f79, 0xffc95d, 0x70d58e, 0x6bc8f2, 0xa989e8].forEach((color, index) => {
+      const arc = new THREE.Mesh(new THREE.TorusGeometry(3.4 - index * .18, .09, 10, 72, Math.PI), material(color, color, .03))
+      arc.rotation.z = Math.PI
+      rainbow.add(arc)
+    })
+    rainbow.position.set(0, 3.5, -10)
+    rainbow.scale.set(1.35, 1.35, 1.35)
+    scene.add(rainbow)
 
     const examiner = buildExaminer()
-    examiner.position.set(0, -.1, -6.15)
-    examiner.scale.setScalar(mode === 'home' ? 1.08 : .86)
+    examiner.position.set(0, .05, -5.8)
+    examiner.scale.setScalar(mode === 'home' ? 1.02 : .82)
     scene.add(examiner)
 
     const slots = new Map<SlotType, THREE.Group>()
@@ -219,7 +287,7 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     for (let index = 0; index < 3; index += 1) {
       const beam = new THREE.Mesh(
         new THREE.CylinderGeometry(.025, .025, .58, 8),
-        new THREE.MeshBasicMaterial({ color: 0x53eedb, transparent: true, opacity: .55 }),
+        new THREE.MeshBasicMaterial({ color: 0x72bfe8, transparent: true, opacity: .48 }),
       )
       beam.rotation.z = Math.PI / 2
       beam.position.set(-2.2 + index * 2.2, .38, .2)
@@ -227,17 +295,17 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     }
 
     const energyGeometry = new THREE.BufferGeometry()
-    const particleCount = 180
+    const particleCount = 90
     const points = new Float32Array(particleCount * 3)
     for (let index = 0; index < particleCount; index += 1) {
-      const radius = 7 + Math.random() * 6
+      const radius = 6 + Math.random() * 7
       const angle = Math.random() * Math.PI * 2
       points[index * 3] = Math.cos(angle) * radius
       points[index * 3 + 1] = Math.random() * 8
       points[index * 3 + 2] = Math.sin(angle) * radius - 2
     }
     energyGeometry.setAttribute('position', new THREE.BufferAttribute(points, 3))
-    const particles = new THREE.Points(energyGeometry, new THREE.PointsMaterial({ color: 0x87fff2, size: .045, transparent: true, opacity: .65 }))
+    const particles = new THREE.Points(energyGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: .09, transparent: true, opacity: .72 }))
     scene.add(particles)
 
     const targetSlot = [...slots.entries()].find(([slot]) => target?.toLowerCase().includes(slot))?.[1]
@@ -256,12 +324,14 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     const render = () => {
       if (stopped) return
       const time = (performance.now() - startedAt) / 1000
-      examiner.position.y = -.1 + Math.sin(time * 1.3) * .09
-      examiner.rotation.y = Math.sin(time * .55) * .055
-      const visor = examiner.getObjectByName('examiner-visor') as THREE.Mesh | undefined
-      if (visor) (visor.material as THREE.MeshStandardMaterial).emissiveIntensity = 2.2 + Math.sin(time * 4) * .7
-      platformRing.rotation.z = time * .055
-      particles.rotation.y = time * .018
+      examiner.position.y = .05 + Math.sin(time * 1.8) * .13
+      examiner.rotation.y = Math.sin(time * .8) * .1
+      examiner.rotation.z = Math.sin(time * 1.15) * .018
+      const coachLight = examiner.getObjectByName('coach-light') as THREE.Mesh | undefined
+      if (coachLight) (coachLight.material as THREE.MeshStandardMaterial).emissiveIntensity = .18 + (Math.sin(time * 3.2) + 1) * .18
+      platformRing.rotation.z = time * .045
+      particles.rotation.y = time * .012
+      clouds.forEach((cloud, index) => { cloud.position.x += Math.sin(time * .32 + index) * .0015 })
       slots.forEach((slot) => {
         const beacon = slot.getObjectByName('beacon') as THREE.Mesh | undefined
         if (beacon) beacon.scale.setScalar(1 + Math.sin(time * 2.6 + slot.position.x) * .14)
@@ -275,7 +345,7 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       const eventAge = time - eventStart
       if (eventKey > 0 && eventAge < 1.2) {
         const wave = Math.sin(Math.min(1, eventAge / 1.2) * Math.PI)
-        cyanLight.intensity = 18 + wave * 55
+        cyanLight.intensity = 12 + wave * 24
         camera.position.z = cameraPositions[mode][2] - wave * .45
       }
       camera.position.x += (cameraPositions[mode][0] + pointer.x * .24 - camera.position.x) * .025

@@ -1,14 +1,14 @@
 # FrameShift: Argument Architect
 
-FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先把模糊意見定義成具體任務，再將 Claim、Reason、Evidence、Warrant 與 Boundary 卡部署到藍圖，承受 The Examiner 的三回合質疑，最後檢查並修復論證裂痕。
+FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊玩的五分鐘論證建構卡牌遊戲。玩家先把模糊意見定義成具體任務，再和 Coach Nova 將 Claim、Reason、Evidence、Warrant 與 Boundary 卡放進藍圖，透過三回合友善提問學會檢查並修復論證裂痕。
 
-**Build the argument. Survive the challenge.**
+**Build the argument. Grow every idea.**
 
 ## 已完成的可玩內容
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
-- Three.js WebGL 論證競技場、透視鏡頭、即時光影、3D The Examiner、立體藍圖槽、扇形戰術手牌與 HIT／BLOCK 回合結算；
-- 任務星級、Architect Rank、對手威脅、Focus 能量與關卡獎勵構成完整遊戲 HUD；
+- 明亮可愛的 Three.js WebGL 浮島樂園、透視鏡頭、即時光影、3D Coach Nova、彩色積木槽與扇形卡牌；
+- 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
 - 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
 - deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；

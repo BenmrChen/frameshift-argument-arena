@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Sora:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Nunito:wght@500;600;700;800;900&family=Sora:wght@600;700;800&display=swap');
 
 :root {
   color-scheme: dark;
@@ -474,4 +474,180 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .arena-3d canvas { filter: saturate(.94); }
+}
+
+/* Sunny learning playground ---------------------------------------------- */
+:root {
+  color-scheme: light;
+  font-family: 'Nunito', 'Avenir Next', sans-serif;
+  --ink: #29445b;
+  --muted: #668196;
+  --faint: #91a7b7;
+  --ground: #eaf8ff;
+  --surface: #ffffff;
+  --surface-2: #f5fbff;
+  --line: rgba(67, 111, 140, .14);
+  --line-strong: rgba(67, 111, 140, .24);
+  --cyan: #42b9d2;
+  --cyan-bright: #66d5e6;
+  --amber: #ffbc45;
+  --coral: #ff7f79;
+  --green: #61c97c;
+  --blue: #5aaef0;
+  --violet: #a481e4;
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --shadow: 0 12px 0 rgba(66, 104, 130, .08), 0 24px 55px rgba(66, 104, 130, .14);
+}
+
+body { color: var(--ink); background: #eaf8ff; }
+.app-shell { color: var(--ink); background: linear-gradient(180deg, #c9efff 0%, #eaf9ff 52%, #fff8dd 100%); }
+.app-shell::before, .app-shell::after, .arena-backdrop { display: none; }
+.world-grid { opacity: .24; background-image: radial-gradient(circle, rgba(72,137,168,.18) 1.5px, transparent 1.5px); background-size: 28px 28px; mask-image: linear-gradient(#000, transparent 85%); }
+
+.topbar { border-bottom: 0; background: rgba(255,255,255,.9); box-shadow: 0 4px 20px rgba(67,111,140,.1); backdrop-filter: blur(16px); }
+.screen-preview .topbar, .screen-build .topbar { border-bottom: 0; background: rgba(255,255,255,.92); box-shadow: 0 4px 20px rgba(67,111,140,.1); }
+.brand-lockup strong { color: #2f536a; }
+.brand-lockup small { color: #7890a0; }
+.brand-mark { border: 0; border-radius: 12px; background: #fff4c9; box-shadow: 0 4px 0 rgba(89,120,137,.12); transform: rotate(-3deg); }
+.brand-mark i { border-radius: 4px 4px 2px 2px; background: #55c7a1; }
+.brand-mark i:nth-child(3) { background: #ffb847; }
+.mission-progress span { color: #adc0cc; font-weight: 700; }
+.mission-progress span.active { color: #3e9eb8; }
+.mission-progress span:not(:last-child)::after { background: #cfe0e8; }
+.icon-button, .language-button { color: #34566d; border: 2px solid #d8e9f0; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 rgba(75,110,132,.1); }
+.icon-button:hover, .language-button:hover { border-color: #6bc8dd; background: #f0fcff; }
+
+.action-button { min-height: 54px; color: #24445a; border: 0; border-radius: 17px; background: #68d9cd; box-shadow: 0 6px 0 #37aaa4, 0 12px 24px rgba(54,145,146,.16); overflow: hidden; }
+.action-button:hover:not(:disabled) { transform: translateY(-2px); background: #7ce2d7; box-shadow: 0 8px 0 #37aaa4, 0 16px 28px rgba(54,145,146,.2); }
+.action-button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #37aaa4; }
+.action-button.secondary { color: #46677b; border: 2px solid #d8e7ed; border-radius: 17px; background: #fff; box-shadow: 0 5px 0 rgba(75,110,132,.12); }
+.action-button b { border-left-color: rgba(44,100,112,.16); }
+
+.arena-home { background: linear-gradient(180deg, #c9efff 0%, #e9f9ff 54%, #fff6ce 100%); }
+.home-webgl-arena { opacity: 1; mask-image: linear-gradient(90deg, transparent 0 23%, rgba(0,0,0,.35) 38%, #000 59%); }
+.arena-home .hero-copy h1 { color: #31556d; text-shadow: 0 5px 0 rgba(255,255,255,.7); }
+.arena-home .hero-copy h1 strong { color: #ff9b65; text-shadow: 0 6px 0 rgba(190,92,62,.1); }
+.arena-home .hero-copy p { color: #54748a; font-weight: 600; }
+.eyebrow { color: #2794a9; font-weight: 700; }
+.eyebrow i { border-radius: 50%; background: #59c988; box-shadow: none; }
+.home-player-stats { border: 0; border-radius: 20px; background: rgba(255,255,255,.72); box-shadow: 0 6px 0 rgba(82,121,145,.08); }
+.home-player-stats span { color: #7590a1; text-align: center; }
+.home-player-stats b { color: #318ca4; }
+.hero-actions > span { color: #7792a2; }
+.mission-selector { border: 3px solid rgba(255,255,255,.9); border-radius: 30px; background: rgba(255,255,255,.72) !important; box-shadow: 0 12px 0 rgba(74,112,136,.1), 0 30px 70px rgba(76,125,151,.16); transform: rotate(1deg); backdrop-filter: blur(4px); }
+.mission-selector::before { color: #4d9eb1; }
+.mission-selector::after, .hero-machine::before, .hero-machine::after { display: none; }
+.machine-header { color: #6e899a; font-weight: 700; }
+.machine-header b { color: #42b968; }
+.home-rival { min-height: 160px; padding-left: 116px; border: 0; border-radius: 22px; background: linear-gradient(135deg, #fff4bf, #fffbe8); }
+.home-rival::before { content: '★'; position: absolute; left: 34px; top: 35px; width: 64px; aspect-ratio: 1; display: grid; place-items: center; color: #fff; border-radius: 50%; background: #ffb74e; box-shadow: 0 6px 0 #e89531; font-size: 30px; transform: rotate(-8deg); }
+.home-rival .examiner-avatar, .opponent-intro .examiner-avatar, .opponent-console .examiner-avatar, .clash-resolution-visual .examiner-avatar { display: none; }
+.home-rival small { color: #bd7d2f; font-weight: 700; }
+.home-rival h2 { color: #446377; }
+.home-rival p { color: #6d8290; font-weight: 600; }
+.mini-node { border: 3px solid currentColor; border-radius: 18px; background: #fff; box-shadow: 0 7px 0 color-mix(in srgb, currentColor 18%, transparent) !important; }
+.mini-node b { color: #36566b; }
+.mini-blueprint em { height: 4px; border-radius: 4px; box-shadow: none; }
+.hero-challenge { border: 0; border-radius: 20px; background: #f2fbff; }
+.hero-challenge p { color: #587589; font-weight: 600; }
+.arena-home .mission-path { border: 0; background: rgba(255,255,255,.92); box-shadow: 0 -8px 30px rgba(74,116,142,.1); }
+.mission-path span { color: #8aa0ad; }
+.mission-path span.active { color: #385c71; font-weight: 700; }
+.mission-path span.active b { color: #5e4318; border-radius: 8px; background: #ffd86a; box-shadow: 0 3px 0 #e8b743; }
+
+.page-shell, .arena-preview, .arena-build, .arena-result, .arena-repair { color: #29445b; }
+.page-heading > span, .build-header > div:first-child > span, .panel-kicker, .mission-banner span { color: #298fa7 !important; font-weight: 700; }
+.page-heading p, .mission-banner p { color: #648095; }
+.incoming-claim, .framing-console, .mission-banner, .mission-objective, .mission-reward, .match-hud, .opponent-console, .turn-console, .battle-debrief, .analysis-card, .repair-hero, .repair-board, .repair-options { border: 3px solid rgba(255,255,255,.92) !important; border-radius: 24px !important; background: rgba(255,255,255,.9) !important; box-shadow: var(--shadow) !important; backdrop-filter: blur(8px); }
+.incoming-claim blockquote, .mission-objective blockquote, .opponent-console blockquote { color: #35566c; border-color: #ffbe4c; }
+.scan-tags span, .detail-tags span, .tag-row em { color: #577388; border-color: #d4e5ec; border-radius: 999px; background: #f5fbfd; }
+.option-group { border-color: #d8e8ee; border-radius: 18px; background: #f8fcfe; }
+.option-group button { color: #5a7486; border-color: #d8e8ee; border-radius: 13px; background: #fff; }
+.option-group button.active { color: #2d5b6c; border-color: #68cfbe; background: #dff9f2; box-shadow: 0 4px 0 #a7ded2; }
+.command-bar, .arena-command { border-top: 0; background: rgba(255,255,255,.94); box-shadow: 0 -8px 30px rgba(70,112,138,.12); }
+.command-bar strong, .arena-command strong { color: #49697d; }
+.back-command { color: #567488; border: 2px solid #d7e7ed; border-radius: 15px; background: #fff; }
+
+.arena-preview, .arena-build, .arena-result, .arena-repair { background: linear-gradient(180deg, #d7f3ff, #f1fbff 58%, #fff5d6); }
+.mission-banner { border-left: 8px solid #ffbd4a !important; }
+.mission-banner h1, .match-title h1, .result-hero h1, .result-hero h2 { color: #31536a !important; }
+.mission-rules span, .result-metrics span { border-radius: 14px; background: #f1f9fd; }
+.mission-rules b, .result-metrics b { color: #3b9cb1; }
+.mission-loadout > span { border-color: #d8e7ed; border-radius: 13px; background: #f8fcfd; }
+.mission-loadout > span.required { background: #eafbf5; }
+.preview-arena { border-radius: 28px; background: linear-gradient(180deg, #bfeaff, #eaf8ff 52%, #dff2c8); box-shadow: var(--shadow); }
+.preview-arena::after { background: linear-gradient(180deg, transparent 52%, rgba(255,255,255,.42)); }
+.preview-arena .opponent-intro { padding-left: 104px; border: 0; border-radius: 0 0 24px 0; background: rgba(255,255,255,.82); }
+.preview-arena .opponent-intro::before { content: '☀'; position: absolute; left: 24px; width: 58px; aspect-ratio: 1; display: grid; place-items: center; color: #fff; border-radius: 50%; background: #ffbd4a; box-shadow: 0 5px 0 #e7a22d; font-size: 26px; }
+.opponent-intro strong, .opponent-name strong, .opponent-score small { color: #4b93a1; }
+.opponent-intro h2, .opponent-console h2 { color: #36556a; }
+.opponent-intro p { color: #60798a; }
+.preview-arena .preview-holo-table, .combat-holo-table, .result-board { background: transparent; }
+.table-rim, .table-beam { opacity: 0 !important; }
+
+.match-hud { border: 0 !important; }
+.opponent-score strong { color: #ff875f; }
+.round-readout strong, .focus-readout strong, .mastery-readout strong { color: #328ca5; }
+.focus-pips i { border-radius: 5px; background: #d8e8ee; transform: none; }
+.focus-pips i.active { background: #ffbd4a; box-shadow: none; }
+.opponent-console { padding-top: 72px; }
+.opponent-console::before { content: '🙂'; position: absolute; top: 14px; left: 50%; width: 48px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fff0a9; box-shadow: 0 5px 0 #e8c75c; font-size: 25px; transform: translateX(-50%); }
+.challenge-hint { border-radius: 14px; background: #fff7cf !important; }
+.challenge-hint p { color: #665b3f; }
+.target-readout { color: #e36f62; border-radius: 999px; background: #fff0ec; }
+.turn-console small { color: #628092; }
+.queue-slots button, .arena-build .queue-slots button { color: #5b7688; border: 2px dashed #cddfe7; border-radius: 14px; background: #f8fcfd; }
+.tutorial-strip span { color: #849aa8; }
+.tutorial-strip span.active { color: #315a70; font-weight: 700; }
+.arena-build .deploy-button { border-radius: 17px; background: #ffcb59; box-shadow: 0 6px 0 #dda43a; clip-path: none; }
+.player-deck::before { border: 0; border-radius: 26px 26px 0 0; background: rgba(255,255,255,.78); clip-path: none; box-shadow: 0 -4px 20px rgba(71,110,132,.08); }
+.deck-count { border: 3px solid #75d8c7; background: #ecfffa; }
+.deck-count b { color: #329b8b; }
+.game-card, .player-deck .game-card { color: #35556a; border-color: color-mix(in srgb, var(--card) 62%, white); border-radius: 20px; background: #fff; box-shadow: 0 9px 0 color-mix(in srgb, var(--card) 18%, transparent), 0 18px 30px rgba(71,105,124,.12); }
+.game-card .card-select { color: #35556a; }
+.player-deck .card-art { border-radius: 15px; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--card) 28%, white), #f8fcff 66%); }
+.player-deck .card-art > i { text-shadow: none; }
+.player-deck .card-statement { color: #4e6c7d; }
+.player-deck .card-effect { color: #668092; border-radius: 10px; background: #f6fafc; }
+.card-details { color: #4c6c7f; border-radius: 50%; background: #edf6fa; }
+
+.arena-blueprint { filter: drop-shadow(0 10px 12px rgba(67,96,112,.14)) !important; }
+.arena-blueprint .blueprint-slot, .combat-holo-table .blueprint-slot, .result-board .blueprint-slot { color: #42677b; border: 3px solid currentColor; border-radius: 18px; background: rgba(255,255,255,.9); box-shadow: 0 7px 0 color-mix(in srgb, currentColor 18%, transparent); clip-path: none; backdrop-filter: blur(3px); }
+.arena-blueprint .blueprint-slot::after { display: none; }
+.arena-blueprint .slot-claim { color: #5aaef0; }.arena-blueprint .slot-reason { color: #58bf72; }.arena-blueprint .slot-evidence { color: #e7a82e; }.arena-blueprint .slot-warrant { color: #9676d3; }.arena-blueprint .slot-boundary { color: #35afa7; }
+.slot-label b, .empty-module strong, .installed-card strong { color: #38596e; }
+.slot-label em, .empty-module small, .installed-card em { color: #79909e; }
+.connection span { background: #8fc8d5; box-shadow: none; }
+.connection.valid span { background: #60c783; }
+.connection b { color: #527183; border-radius: 999px; background: #fff !important; }
+
+.resolution-overlay { background: rgba(91,150,174,.34); backdrop-filter: blur(10px); }
+.resolution-overlay > section { color: #345469; border: 4px solid #fff; border-radius: 28px; background: #fffdf5; box-shadow: 0 12px 0 rgba(68,108,130,.12), 0 30px 70px rgba(68,108,130,.18); clip-path: none; }
+.player-sigil { border: 4px solid #64cfbd; background: #e8fff9; box-shadow: 0 6px 0 #b6e9df; }
+.clash-burst::before, .clash-burst::after { background: linear-gradient(90deg, #64cfbd, #ffcf58, #ff8a7e); box-shadow: none; }
+.resolution-overlay p { color: #607a8b; }
+.resolution-stats span { color: #668091; border-radius: 14px; background: #f1f8fb; }
+
+.result-hero { border-top: 8px solid #68ca83 !important; border-radius: 28px; background: #fff !important; }
+.result-rank .score-ring { background: #f1fbff; }
+.battle-debrief h3, .analysis-card h3, .repair-options h2 { color: #35566b; }
+.battle-debrief p, .analysis-card p, .repair-summary strong { color: #648092; }
+.reward-emblem { border: 4px solid #ffd36b; background: #fff5bd; box-shadow: 0 7px 0 #edbe4d; }
+.arena-repair .repair-board::before { display: none; }
+
+@media (max-width: 900px) {
+  .home-webgl-arena { opacity: .72; }
+  .mission-selector { transform: none; }
+  .home-rival { padding-left: 84px; }
+  .home-rival::before { left: 14px; width: 52px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .topbar { background: rgba(255,255,255,.94); }
+  .home-rival { padding-left: 72px; }
+  .home-rival::before { top: 18px; left: 12px; width: 44px; font-size: 21px; }
+  .opponent-console { padding-top: 58px; }
+  .opponent-console::before { width: 38px; font-size: 20px; }
 }

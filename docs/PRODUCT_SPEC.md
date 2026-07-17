@@ -8,7 +8,7 @@
 
 **名稱：** FrameShift: Argument Architect
 
-**副標：** Build the argument. Survive the challenge.
+**副標：** Build the argument. Grow every idea.
 
 **參賽類別：** Education
 
@@ -135,9 +135,9 @@ Claim、Reason、Evidence 與 Warrant 是所有藍圖的四個必要槽位。Bou
 - Rebuttal 是回應 Challenge 的戰術卡，不佔用藍圖槽位；
 - 玩家確認後，規則引擎先結算槽位、連線與 Crack，AI 再根據同一份 event log 產生語意回饋。
 
-### The Examiner
+### Coach Nova／The Examiner
 
-The Examiner 是藍圖審查者，不是抽象數值對手。
+The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 **Coach Nova** 呈現，不是抽象數值敵人。
 
 - 每回合前公開 Challenge，例如「你的 Evidence 能推論到所有學習活動嗎？」；
 - Challenge 必須指向一個藍圖槽位、連線或 framing 選擇；
@@ -203,7 +203,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 ### Home
 
 - 以遊戲主選單呈現目前章節、Architect Rank、星級、選定任務與後續關卡路徑；
-- 顯示 The Examiner 對手、任務目標、獎勵與五分鐘承諾；
+- 顯示 Coach Nova 學習夥伴、任務目標、獎勵與五分鐘承諾；
 - 可從主要行動直接開始任務；
 - 清楚揭露 AI 使用；
 - 預設英文，可切換繁中。
@@ -217,7 +217,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 
 ### Blueprint Preview
 
-- 以 Three.js WebGL 競技場、透視鏡頭、全息任務桌與 3D 對手登場畫面呈現任務、立場與路線名稱；
+- 以明亮 Three.js WebGL 浮島樂園、透視鏡頭、彩色任務桌與 3D Coach Nova 登場畫面呈現任務、立場與路線名稱；
 - 空白論證藍圖、任務規則、Focus 配置與完成獎勵；
 - 必要槽位、建議連線和危險缺口；
 - The Examiner 的首個 Challenge；
@@ -226,7 +226,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 ### Build Table
 
 - 中央 WebGL 3D 戰場、立體論證槽位，以及疊加在場景上、具部署回饋的可點擊 DOM 槽位；
-- 對手控制台、目前威脅、回合、3 Focus、Mastery、四張扇形手牌與兩張上限；
+- Coach 提問卡、待回答問題、回合、3 Focus、Mastery、四張扇形手牌與兩張上限；
 - 部署前預覽合法槽位與將產生的連線；
 - The Examiner 的明確 Challenge 與目標；
 - 部署回合後以玩家／對手攻防碰撞、HIT／BLOCK 和數值變化呈現結算；
