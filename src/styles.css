@@ -420,3 +420,58 @@ a { color: inherit; }
 @media (orientation: landscape) and (max-height: 520px) {
   .arena-home { min-height: calc(100svh - 48px); padding: 16px 12px 78px; grid-template-columns: .72fr 1.28fr; gap: 18px; overflow-y: auto; }.arena-home .hero-copy h1 { font-size: 40px; }.arena-home .hero-copy p { margin-bottom: 10px; font-size: 10px; }.home-player-stats { margin-bottom: 10px; }.home-player-stats span { padding: 7px; }.home-player-stats b { font-size: 16px; }.mission-selector { min-height: 350px; padding: 12px; }.home-rival { min-height: 100px; padding-left: 96px; }.home-rival .examiner-avatar { top: 6px; transform: scale(.62); transform-origin: top left; }.mission-selector .mini-blueprint { margin-block: 8px; }.mission-selector .hero-challenge { min-height: 62px; }.arena-home .mission-path { min-height: 64px; }
 }
+
+/* True WebGL arena layer -------------------------------------------------- */
+.arena-3d { overflow: hidden; pointer-events: none; }
+.arena-3d canvas { display: block; width: 100%; height: 100%; filter: saturate(1.12) contrast(1.04); }
+.arena-3d-loading { background: radial-gradient(circle at 50% 45%, rgba(35,139,137,.16), transparent 48%); }
+.arena-3d.webgl-failed { display: grid; place-items: center; border: 1px solid rgba(239,117,104,.35); color: var(--coral); background: rgba(4,14,18,.82); font: 9px 'Fragment Mono', monospace; letter-spacing: .16em; }
+
+.home-webgl-arena { position: absolute; z-index: 1; inset: 0; opacity: .92; mask-image: linear-gradient(90deg, transparent 0 28%, rgba(0,0,0,.5) 43%, #000 66%); }
+.arena-home .home-hero, .arena-home .mission-selector, .arena-home .mission-path { position: relative; z-index: 3; }
+.arena-home .mission-selector { background: linear-gradient(145deg, rgba(6,28,34,.74), rgba(4,15,19,.52)); backdrop-filter: blur(3px); }
+.arena-home .mission-selector::before { content: 'LIVE WEBGL ARENA'; position: absolute; z-index: 5; top: 10px; right: 52px; color: var(--cyan); font: 7px 'Fragment Mono', monospace; letter-spacing: .16em; }
+
+.preview-arena { position: relative; overflow: hidden; isolation: isolate; min-height: 590px; }
+.preview-webgl-arena { position: absolute; z-index: 0; inset: 0; }
+.preview-arena::after { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(2,12,16,.05), transparent 48%, rgba(2,12,16,.5)); }
+.preview-arena .opponent-intro, .preview-arena .preview-holo-table { position: relative; z-index: 3; }
+.preview-arena .opponent-intro { background: linear-gradient(90deg, rgba(4,20,25,.92), rgba(4,20,25,.36), transparent); }
+.preview-arena .preview-holo-table { margin-top: 190px; background: rgba(4,22,27,.34); backdrop-filter: blur(1px); }
+
+.combat-holo-table { position: relative; overflow: hidden; isolation: isolate; min-height: 500px; background: linear-gradient(180deg, rgba(3,20,25,.3), rgba(3,19,24,.68)); }
+.combat-webgl-arena { position: absolute; z-index: 0; inset: 0; }
+.combat-holo-table::after { content: '3D TACTICAL FIELD'; position: absolute; z-index: 5; top: 14px; right: 18px; color: rgba(132,244,231,.72); font: 7px 'Fragment Mono', monospace; letter-spacing: .15em; }
+.combat-holo-table > .table-beam, .combat-holo-table > .table-rim { z-index: 1; opacity: .36; }
+.combat-holo-table .board-grid-label, .combat-holo-table .arena-blueprint { position: relative; z-index: 3; }
+.combat-holo-table .arena-blueprint { margin-top: 105px; filter: drop-shadow(0 12px 14px rgba(0,0,0,.5)); }
+.combat-holo-table .blueprint-slot { background: linear-gradient(180deg, rgba(4,20,25,.76), rgba(3,15,19,.52)); backdrop-filter: blur(2px); box-shadow: 0 16px 30px rgba(0,0,0,.32); }
+.combat-holo-table .connection { opacity: .86; }
+
+.result-board { position: relative; overflow: hidden; isolation: isolate; min-height: 520px; background: rgba(3,18,22,.42); }
+.result-webgl-arena { position: absolute; z-index: 0; inset: 0; }
+.result-board > .table-beam, .result-board > .table-rim { z-index: 1; opacity: .35; }
+.result-board .arena-blueprint { position: relative; z-index: 3; margin-top: 170px; filter: drop-shadow(0 14px 15px rgba(0,0,0,.6)); }
+.result-board .blueprint-slot { background: rgba(4,19,24,.68); backdrop-filter: blur(2px); }
+
+@media (max-width: 1080px) {
+  .home-webgl-arena { mask-image: linear-gradient(180deg, rgba(0,0,0,.18), #000 34%, #000 80%, transparent); opacity: .78; }
+  .preview-arena { min-height: 540px; }
+  .preview-arena .preview-holo-table { margin-top: 165px; }
+  .combat-holo-table { min-height: 520px; }
+  .combat-holo-table .arena-blueprint { margin-top: 110px; }
+}
+
+@media (max-width: 700px) {
+  .home-webgl-arena { inset: 24% 0 10%; mask-image: linear-gradient(180deg, transparent, #000 18%, #000 80%, transparent); }
+  .preview-arena { min-height: 510px; }
+  .preview-arena .preview-holo-table { margin-top: 145px; }
+  .combat-holo-table { min-height: 560px; }
+  .combat-holo-table .arena-blueprint { margin-top: 130px; }
+  .result-board { min-height: 500px; }
+  .result-board .arena-blueprint { margin-top: 150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-3d canvas { filter: saturate(.94); }
+}

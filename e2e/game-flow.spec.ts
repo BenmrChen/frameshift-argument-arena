@@ -7,17 +7,31 @@ const collectErrors = (page: import('@playwright/test').Page) => {
   return errors
 }
 
+async function expectWebglArena(page: import('@playwright/test').Page) {
+  const canvas = page.locator('.arena-3d canvas').first()
+  await expect(canvas).toBeVisible()
+  const ready = await canvas.evaluate((element) => {
+    const surface = element as HTMLCanvasElement
+    const context = surface.getContext('webgl2') ?? surface.getContext('webgl')
+    return Boolean(context && surface.width > 300 && surface.height > 200)
+  })
+  expect(ready).toBe(true)
+}
+
 async function startDefaultMission(page: import('@playwright/test').Page, capturePreview = false) {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /Build the argument/ })).toBeVisible()
+  await expectWebglArena(page)
   if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-home.png', fullPage: true })
   await page.getByRole('button', { name: /Start mission/ }).click()
   await expect(page.getByRole('heading', { name: 'Frame the mission' })).toBeVisible()
   await page.getByRole('button', { name: /Generate blueprint/ }).click()
   await expect(page.getByRole('heading', { name: 'Assessment Integrity', exact: true })).toBeVisible()
+  await expectWebglArena(page)
   if (capturePreview) await page.screenshot({ path: 'artifacts/architect-arena-preview.png', fullPage: true })
   await page.getByRole('button', { name: /Enter build table|Begin clash/ }).click()
   await expect(page.getByRole('heading', { name: /Build table|Argument Clash/ })).toBeVisible()
+  await expectWebglArena(page)
 }
 
 async function place(page: import('@playwright/test').Page, card: RegExp, slot: RegExp) {
@@ -125,11 +139,13 @@ test('renders the Traditional Chinese mission arena at the reported desktop size
   await page.getByRole('button', { name: /開始任務/ }).click()
   await page.getByRole('button', { name: /生成論證藍圖/ }).click()
   await expect(page.getByRole('heading', { name: '評量誠信藍圖', exact: true })).toBeVisible()
+  await expectWebglArena(page)
   const previewOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(previewOverflow).toBe(false)
   await page.screenshot({ path: 'artifacts/architect-arena-preview-zh.png', fullPage: true })
   await page.getByRole('button', { name: /開始對決/ }).click()
   await expect(page.getByRole('heading', { name: '論證對決' })).toBeVisible()
+  await expectWebglArena(page)
   await page.screenshot({ path: 'artifacts/architect-arena-build-zh.png', fullPage: true })
   expect(errors).toEqual([])
 })

@@ -63,7 +63,7 @@ Exit gate：
 
 ### 停止條件
 
-藍圖垂直切片未完成時，不加入 GPT、第二議題、第二對手、牌組編輯、3D、獨立卡牌插畫、帳號或 Capacitor 封裝。
+藍圖垂直切片未完成時，不加入 GPT、第二議題、第二對手、牌組編輯、獨立卡牌插畫、帳號或 Capacitor 封裝。核心完成後已依實機回饋加入獨立的 Three.js 呈現層，但規則仍不依賴 WebGL。
 
 ## Phase 2：GPT-5.6 與 competition-ready 打磨
 
@@ -80,6 +80,7 @@ Exit gate：
 ### 產品打磨
 
 - 槽位高亮、卡牌部署、連線建立、Challenge 與 Crack 動畫；
+- 延遲載入的 Three.js WebGL 競技場、3D 對手、即時光影、戰場 mesh 與部署能量脈衝；
 - 點擊選槽與 drag-and-drop 的等價操作；
 - 完整 loading、empty、offline 與 error state；
 - 對比、鍵盤焦點、reduced motion 與觸控尺寸；

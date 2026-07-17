@@ -90,6 +90,8 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 
 必要：
 
+- Three.js WebGL 競技場場景、透視鏡頭、燈光與陰影；
+- 原創 primitive mesh 的 The Examiner、戰場平台、五個立體槽位、環境塔與粒子；
 - 五個藍圖槽位圖示；
 - 六個卡牌類型圖示；
 - valid、candidate、empty 與 cracked 連線樣式；
@@ -106,7 +108,7 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 
 不需要：
 
-- 3D 或擬真戰場；
+- Unity／原生 3D 專案或寫實 PBR 素材包；
 - 每張牌的獨立插畫；
 - 角色動畫；
 - 卡包、稀有度、skin 或大型音樂庫；
@@ -172,5 +174,7 @@ file,title,author,source_url,license,downloaded_at,modified
 - The Examiner 像審查者或教練，冷靜、精準、略具壓迫感，但不恐怖；
 - 動畫只表現部署、連線、質疑、斷裂與修復的因果；
 - 英文與繁中都必須在卡面與槽位上高可讀。
+
+目前 WebGL 場景全部由 `src/Arena3D.tsx` 的原創幾何 mesh 與程式材質生成，repo 內沒有外部 `.glb/.gltf/.fbx/.obj/.blend` 或 texture pack。若後續加入模型，必須存入 `public/assets/original/` 或對應授權資料夾，並在 manifest 記錄來源與授權；DOM 槽位仍是互動與可存取性的唯一權威層。
 
 若使用 AI 生成插畫，只生成無文字圖像。卡名、規則、任務語意、槽位和連線狀態永遠由 HTML 疊加。

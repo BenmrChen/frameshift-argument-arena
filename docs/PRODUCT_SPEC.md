@@ -217,7 +217,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 
 ### Blueprint Preview
 
-- 以原創競技場、全息任務桌與對手登場畫面呈現任務、立場與路線名稱；
+- 以 Three.js WebGL 競技場、透視鏡頭、全息任務桌與 3D 對手登場畫面呈現任務、立場與路線名稱；
 - 空白論證藍圖、任務規則、Focus 配置與完成獎勵；
 - 必要槽位、建議連線和危險缺口；
 - The Examiner 的首個 Challenge；
@@ -225,7 +225,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 
 ### Build Table
 
-- 中央全息論證藍圖與具部署回饋的可點擊槽位；
+- 中央 WebGL 3D 戰場、立體論證槽位，以及疊加在場景上、具部署回饋的可點擊 DOM 槽位；
 - 對手控制台、目前威脅、回合、3 Focus、Mastery、四張扇形手牌與兩張上限；
 - 部署前預覽合法槽位與將產生的連線；
 - The Examiner 的明確 Challenge 與目標；
@@ -292,7 +292,7 @@ The Examiner 是藍圖審查者，不是抽象數值對手。
 
 - 即時或同步 PvP；
 - 卡牌收藏、抽卡、稀有度經濟或自由組牌；
-- 真正 WebGL／Unity 3D 戰場，或對 AWS Card Clash 品牌與素材的仿製；
+- Unity／原生 3D 客戶端，或對 AWS Card Clash 品牌與素材的仿製；
 - 大型劇情模式；
 - 教師後台；
 - 語音辯論；

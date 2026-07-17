@@ -21,6 +21,7 @@
 ## Repository 結構
 
 - `src/App.tsx`：完整六段玩家流程、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
+- `src/Arena3D.tsx`：延遲載入的 Three.js 場景、透視鏡頭、即時光影、3D Examiner、立體槽位、粒子與部署脈衝。
 - `src/styles.css`：原創競技場、程序式環境與對手、全息藍圖桌、扇形卡牌、攻防動效、響應式與可存取狀態。
 - `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
 - `src/game/data.ts`：兩條 Blueprint、16 張卡、6 個 Challenge、固定手牌與來源資料。
@@ -33,12 +34,12 @@
 
 ## 當前架構與邊界
 
-- React／TypeScript／Vite 響應式 Web App；
+- React／TypeScript／Vite 響應式 Web App；Three.js WebGL 呈現層以 dynamic import 延遲載入；
 - 規則核心不依賴 UI、模型或網路，相同輸入產生相同結果；
 - AI-like 文案目前由策展 fixtures 提供，確保 demo 可離線完成；
 - 未來 AI 只負責 frame analysis、blueprint brief、Challenge 台詞、X-ray 與 repair 解釋；
 - 合法部署、連線、Crack、Mastery 和結果只能由 deterministic engine 決定；
-- 不使用 AWS 服務圖示、Card Clash 卡面、3D 戰場或品牌素材。
+- 不使用 AWS 服務圖示、Card Clash 卡面或品牌素材；3D 場景為原創 primitive mesh，DOM 手牌與槽位仍是互動及可存取性權威層。
 
 ## Build 與執行
 
@@ -60,7 +61,7 @@
 
 ## 預定變更
 
-競技場呈現層已依 2026-07-17 實機回饋完成重建。下一步是取得 3–5 位首次玩家的無引導測試，校正卡牌文字、教學節奏與難度，並建立公開 Build Week demo 網址；不改動已驗證的 deterministic 規則邊界。
+真正的 Three.js WebGL 競技場已完成。下一步是取得使用者所指的實際 3D 素材包路徑，將選定模型與材質接入現有場景；若未提供則保留已驗證的原創 primitive mesh。之後優先公開部署與 3–5 位首次玩家測試，不改動 deterministic 規則邊界。
 
 ## 已完成變更
 
@@ -71,6 +72,8 @@
 - 完成 Home、Framing、Blueprint Preview、Build Table、回合結算、Argument X-ray 與 Guided Repair；
 - 將原本偏文件工具的畫面重建為原創論證競技場：遊戲主選單、關卡路徑、The Examiner、全息戰場、扇形手牌、Focus HUD、部署特效與 HIT／BLOCK 結算；
 - 將 X-ray 重建為具 1–3 星、Mastery、Architect Rank 與獎勵的關卡結果，並讓 Repair 延續同一競技場體驗；
+- 加入延遲載入的 Three.js WebGL 呈現層：透視鏡頭、即時光影與陰影、3D The Examiner、立體戰場／卡槽、環境塔、粒子、鏡頭視差和部署能量脈衝；
+- 保留 DOM 手牌與槽位作為可操作層，WebGL 不得修改合法部署、Focus、Crack、Mastery 或勝負；WebGL 初始化失敗時顯示明確降級狀態；
 - 加入點擊選槽、drag-and-drop、鍵盤焦點、reduced motion、Web Audio、靜音、繁中與手機橫向版；
 - 補上 Rebuttal 戰術測試、framing 判準對任務的可見影響、Evidence modal 的 Escape／焦點行為與藍圖槽位語音標籤；
 - 將手機橫向 Build Table 改為可垂直捲動的可讀版面，不再用 5–8px 字級硬塞單一 viewport；
@@ -82,15 +85,16 @@
 
 - `npm run typecheck`：通過；
 - `npm test`：1 個檔案、10 個測試全部通過；
-- `npm run build`：Vite production build 成功（JS gzip 約 77.2 kB、CSS gzip 約 14.5 kB）；
-- `npm run test:e2e`：6 條流程全部通過，涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
+- `npm run build`：Vite production build 成功（主程式 gzip 約 77.9 kB、延遲載入 Arena3D gzip 約 136.7 kB、CSS gzip 約 15.2 kB）；
+- `npm run test:e2e`：6 條流程全部通過，並直接驗證 WebGL context 與 canvas 尺寸；涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
 - 視覺檢查 `artifacts/architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
 - `git diff --check` 必須在交付前再次通過。
 
 ## 剩餘風險
 
-- 目前是 CSS 程序式 pseudo-3D Web 競技場，不是 Unity／WebGL 真 3D，也沒有同步 PvP；需以首次玩家測試確認其遊戲感與資訊密度；
+- 目前是真正 WebGL 場景，但採原創 low-poly primitive mesh；repo、Git 歷史、Downloads 與附件暫存區均沒有使用者所稱的外部 3D 素材包，取得路徑後仍需做模型整合與授權紀錄；
+- 尚無同步 PvP；需以首次玩家測試確認 3D 遊戲感、鏡頭與資訊密度；
 - 尚無公開部署網址與真實首次玩家測試；
 - GPT schemas、server gateway、runtime validation 與 request budget 尚未實作，目前使用明確的策展 fallback；
 - 16 張卡的語意與難度仍需以 3–5 位外部玩家校正；
