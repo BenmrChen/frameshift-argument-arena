@@ -40,7 +40,7 @@ Never copy AWS logos, service icons, card fronts, characters, named levels, or a
 ### Build table
 
 - The 3D board is the hero and must remain visible across at least 65% of the viewport height.
-- The five slot monuments sit inside the 3D scene. Empty slots are sculpted foundations, not blank DOM cards.
+- The five slot monuments sit inside the 3D scene. Empty slots use smaller opaque clay maquettes on sculpted foundations, not transparent shells or blank DOM cards.
 - The HTML interaction targets are transparent/low-profile labels aligned with the monuments.
 - Coach Nova occupies an actual position in the world and reacts to play.
 - The hand is a shallow bottom rail. At 1080 px square it may use at most 29% of the height.
@@ -110,6 +110,7 @@ No display headline should use letter-spacing above `.03em`. Uppercase mono labe
 - Cards have a chunky outer frame, illustrated/model-preview window, clear cost gem, and no dense tag cloud on the default face.
 - Empty slots show a name plaque and one short question. Detailed rules open on demand.
 - White surfaces are warm and slightly opaque; large white rectangles are prohibited over the main 3D scene.
+- Unbuilt monument previews must remain fully opaque. Use smaller scale, matte clay materials, and restrained accent tint to distinguish them from completed buildings.
 
 ## 8. Motion and camera
 

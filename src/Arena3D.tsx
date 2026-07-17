@@ -427,30 +427,34 @@ function createMonument(slot: Exclude<SlotType, 'rebuttal'>, assets: AssetLibrar
   return monument
 }
 
-function turnIntoBlueprintGhost<T extends THREE.Object3D>(object: T, color: number): T {
-  object.name = `${object.name}-blueprint`
+function turnIntoBuildMaquette<T extends THREE.Object3D>(object: T, color: number): T {
+  object.name = `${object.name}-maquette`
+  const accent = new THREE.Color(color)
+  const warmClay = new THREE.Color(0xfff2cf).lerp(accent, .34)
   object.traverse((child) => {
     if (!(child instanceof THREE.Mesh)) return
-    const ghostMaterial = (material: THREE.Material) => {
+    const maquetteMaterial = (material: THREE.Material) => {
       const clone = material.clone()
-      clone.transparent = true
-      clone.opacity = .2
-      clone.depthWrite = false
+      clone.transparent = false
+      clone.opacity = 1
+      clone.depthWrite = true
+      clone.depthTest = true
       if (clone instanceof THREE.MeshStandardMaterial) {
-        clone.color.lerp(new THREE.Color(color), .68)
-        clone.emissive.setHex(color)
-        clone.emissiveIntensity = .32
-        clone.roughness = .48
+        clone.color.lerp(warmClay, .76)
+        clone.emissive.copy(accent)
+        clone.emissiveIntensity = .035
+        clone.roughness = .88
+        clone.metalness = 0
       }
-      if (clone instanceof THREE.MeshBasicMaterial) clone.color.setHex(color)
+      if (clone instanceof THREE.MeshBasicMaterial) clone.color.copy(warmClay)
       return clone
     }
     child.material = Array.isArray(child.material)
-      ? child.material.map(ghostMaterial)
-      : ghostMaterial(child.material)
-    child.castShadow = false
-    child.receiveShadow = false
-    child.renderOrder = 2
+      ? child.material.map(maquetteMaterial)
+      : maquetteMaterial(child.material)
+    child.castShadow = true
+    child.receiveShadow = true
+    child.renderOrder = 0
   })
   return object
 }
@@ -589,16 +593,16 @@ function buildWorkshopWorld(root: THREE.Group, assets: AssetLibrary, animated: A
   root.add(boundaryPath)
 
   const foundations = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
-  const ghosts = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
+  const maquettes = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
   monumentSlots.forEach((slot) => {
     const foundation = createFoundation(slot)
     foundations.set(slot, foundation)
     root.add(foundation)
-    const ghost = turnIntoBlueprintGhost(createMonument(slot, assets, animated), slotColors[slot])
-    ghost.scale.setScalar(.76)
-    ghost.position.y = .78
-    ghosts.set(slot, ghost)
-    root.add(ghost)
+    const maquette = turnIntoBuildMaquette(createMonument(slot, assets, animated), slotColors[slot])
+    maquette.scale.setScalar(.72)
+    maquette.position.y = .78
+    maquettes.set(slot, maquette)
+    root.add(maquette)
   })
 
   const coach = createCoach(assets, animated)
@@ -618,7 +622,7 @@ function buildWorkshopWorld(root: THREE.Group, assets: AssetLibrary, animated: A
   const fountain = fittedModel(assets, 'fountain', 1.45, [-6.3, .52, -1.65], 0)
   root.add(fountain)
   scatterProps(root, assets, animated, 18, 7.25)
-  return { foundations, ghosts, coach }
+  return { foundations, maquettes, coach }
 }
 
 export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, className = '' }: Arena3DProps) {
@@ -707,7 +711,7 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     const builds: BuildAnimation[] = []
     const monuments = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
     let foundations = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
-    let ghosts = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
+    let maquettes = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
     let coach: THREE.Group | null = null
     let assets: AssetLibrary | null = null
     let stopped = false
@@ -722,8 +726,8 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       const desired = new Set(desiredSlots)
       monumentSlots.forEach((slot) => {
         const existing = monuments.get(slot)
-        const ghost = ghosts.get(slot)
-        if (ghost) ghost.visible = !desired.has(slot)
+        const maquette = maquettes.get(slot)
+        if (maquette) maquette.visible = !desired.has(slot)
         if (desired.has(slot) && !existing) {
           const monument = createMonument(slot, assets as AssetLibrary, animated)
           root.add(monument)
@@ -769,7 +773,7 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       } else {
         const workshop = buildWorkshopWorld(root, library, animated)
         foundations = workshop.foundations
-        ghosts = workshop.ghosts
+        maquettes = workshop.maquettes
         coach = workshop.coach
       }
       ready = true

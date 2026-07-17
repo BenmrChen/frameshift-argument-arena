@@ -218,7 +218,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 ### Blueprint Preview
 
 - 以全幅 Three.js Argument Workshop、透視鏡頭、學院景觀與 3D Coach Nova 呈現任務、立場與路線名稱；
-- 五座完整論證紀念物先以低透明度 3D 建築藍圖幽影預覽，任務規則與 Focus HUD 只占畫面邊緣；
+- 五座論證紀念物先以較小、霧面且完全不透明的 3D 施工模型預覽，任務規則與 Focus HUD 只占畫面邊緣；
 - 空白論證藍圖、任務規則、Focus 配置與完成獎勵；
 - 必要槽位、建議連線和危險缺口；
 - The Examiner 的首個 Challenge；
@@ -227,7 +227,7 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 ### Build Table
 
 - WebGL 3D 建造廣場是主要遊戲表面；Claim／Reason／Evidence／Warrant／Boundary 分別對應 Beacon Hall、Logic Workshop、Evidence Observatory、Inference Bridge 與 Guardrail Garden；
-- 空槽保留模型藍圖幽影，出牌時以向上組裝動畫實體化完整建築，已部署卡不再以直立矩形代替模型；
+- 空槽保留不透明施工模型，出牌時以向上組裝動畫換成完整材質建築，已部署卡不再以直立矩形代替模型；
 - 疊加在模型上的 DOM 只保留短問句、名稱牌與可點擊／拖放範圍，作為互動及 accessibility 權威層；
 - Coach 提問、回合、3 Focus、連線分數、兩格建造佇列與四張手牌固定在畫面邊緣；
 - 部署前預覽合法槽位與將產生的連線；

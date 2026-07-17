@@ -7,7 +7,7 @@ FrameShift 是一款為 OpenAI Build Week Education 類別設計、可完整遊�
 ## 已完成的可玩內容
 
 - Home → Framing → Blueprint Preview → 三回合 Build Table → Argument X-ray → Guided Repair 完整流程；
-- 模型驅動的 Three.js Idea Archipelago 與 Argument Workshop：透視鏡頭、即時光影、3D Coach Nova、五座可建造論證紀念物、模型藍圖幽影與邊緣 HUD；
+- 模型驅動的 Three.js Idea Archipelago 與 Argument Workshop：透視鏡頭、即時光影、3D Coach Nova、五座可建造論證紀念物、不透明施工模型與邊緣 HUD；
 - 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
 - 兩條會改變必要槽位、手牌與 Challenge 順序的 framing 路線；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
@@ -39,7 +39,7 @@ npm run test:e2e
 ## 架構
 
 - `src/App.tsx`：六段玩家流程、雙語 UI、音效、拖放／點擊互動與狀態管理。
-- `src/Arena3D.tsx`：延遲載入的 Three.js 場景、GLB loader、Idea Archipelago、Argument Workshop、3D Coach Nova、五座論證紀念物、藍圖幽影、即時光影與部署成形動畫；不參與規則計算。
+- `src/Arena3D.tsx`：延遲載入的 Three.js 場景、GLB loader、Idea Archipelago、Argument Workshop、3D Coach Nova、五座論證紀念物、不透明施工模型、即時光影與部署成形動畫；不參與規則計算。
 - `src/game/data.ts`：兩張 Blueprint、16 張固定卡、Challenge、三回合手牌與來源資料。
 - `src/game/engine.ts`：純函式 deterministic 規則；UI 或未來 AI 都不能覆寫合法性與結果。
 - `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。

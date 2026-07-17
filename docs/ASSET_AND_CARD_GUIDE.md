@@ -93,7 +93,7 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 - Three.js WebGL 競技場場景、透視鏡頭、燈光與陰影；
 - 授權清楚、風格一致的 GLB 環境／建築零件，以及逐檔載入與失敗降級；
 - 原創組合的 Idea Archipelago、Argument Workshop、3D Coach Nova 與五座論證紀念物；
-- 空槽的完整 3D 建築藍圖幽影、部署成形動畫與有效連線光路；
+- 空槽的霧面不透明 3D 施工模型、部署成形動畫與有效連線光路；
 - 五個藍圖槽位圖示；
 - 六個卡牌類型圖示；
 - valid、candidate、empty 與 cracked 連線樣式；

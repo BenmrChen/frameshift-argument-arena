@@ -21,7 +21,7 @@
 ## Repository 結構
 
 - `src/App.tsx`：完整六段玩家流程、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
-- `src/Arena3D.tsx`：延遲載入的 Three.js Idea Archipelago／Argument Workshop、GLB loader、即時光影、3D Coach Nova、五座論證紀念物、模型藍圖幽影、鏡頭視差與部署成形動畫。
+- `src/Arena3D.tsx`：延遲載入的 Three.js Idea Archipelago／Argument Workshop、GLB loader、即時光影、3D Coach Nova、五座論證紀念物、不透明施工模型、鏡頭視差與部署成形動畫。
 - `src/styles.css`：model-first 遊戲構圖、玩具式 HUD／按鈕、低覆蓋模型標牌、手牌 dock、Fredoka／Nunito Sans 字體、響應式與可存取狀態。
 - `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
 - `src/game/data.ts`：兩條 Blueprint、16 張卡、6 個 Challenge、固定手牌與來源資料。
@@ -73,7 +73,7 @@
 - 完成 Home、Framing、Blueprint Preview、Build Table、回合結算、Argument X-ray 與 Guided Repair；
 - 將主選單重建為全幅 3D Idea Archipelago，使用多座浮島、可辨識地標、路徑節點、3D Coach Nova、任務 ticket 與場景標籤；
 - 將 Blueprint Preview／Build Table 重建為模型優先的 Argument Workshop，規則、提問、回合、Focus、佇列與手牌只占畫面邊緣；
-- 將 Claim／Reason／Evidence／Warrant／Boundary 分別建成 Beacon Hall、Logic Workshop、Evidence Observatory、Inference Bridge 與 Guardrail Garden；空槽先顯示完整模型的半透明 3D 藍圖，出牌後以成形動畫換成實體建築；
+- 將 Claim／Reason／Evidence／Warrant／Boundary 分別建成 Beacon Hall、Logic Workshop、Evidence Observatory、Inference Bridge 與 Guardrail Garden；空槽先顯示較小、霧面且完全不透明的施工模型，出牌後以成形動畫換成具完整材質的實體建築；
 - 匯入 Kenney Nature Kit、Fantasy Town Kit、Space Kit 與 Prototype Kit 的 31 個選定 GLB 與 2 張外部材質，保存四份原始 CC0 授權並建立 manifest／Credits；
 - 將 X-ray 重建為具 1–3 星、Mastery、Architect Rank 與獎勵的關卡結果；完成的五座 3D 紀念物保持為結算主體，僅以底部小型 legend 標示卡名，Repair 則延續同一競技場體驗；
 - 加入延遲載入的 Three.js WebGL 呈現層：GLTFLoader、ACES tone mapping、即時光影與陰影、天空 shader、海面、雲、群島、模型 props、鏡頭視差與 reduced-motion 降級；
@@ -90,9 +90,10 @@
 
 - `npm run typecheck`：通過；
 - `npm test`：1 個檔案、10 個測試全部通過；
-- `npm run build`：Vite production build 成功（主程式 gzip 77.92 kB、延遲載入 Arena3D gzip 162.87 kB、CSS gzip 24.09 kB）；
+- `npm run build`：Vite production build 成功（主程式 gzip 77.92 kB、延遲載入 Arena3D gzip 162.88 kB、CSS gzip 24.09 kB）；
 - `npm run test:e2e`：6 條流程全部通過，並直接驗證 WebGL context 與 canvas 尺寸；涵蓋完整藍圖、語意裂痕與 repair、替代 framing、1080×1080 繁中競技場、手機橫向、鍵盤部署、modal Escape、直向提示與 console error 檢查；
 - 視覺檢查 `artifacts/architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
+- 1080×1080 Preview／Build 截圖確認未建造施工模型為完全不透明，具正常深度遮擋、投影與接觸陰影；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
 - `git diff --check`：通過。
 
