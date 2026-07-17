@@ -14,7 +14,32 @@ FrameShift 是為 OpenAI Build Week 教育類別打造的辯論策略卡牌遊�
 4. [`docs/PLATFORM_AND_RELEASE.md`](docs/PLATFORM_AND_RELEASE.md)：Web、iOS、Android、隱私、AI 安全與上架要求。
 5. [`CODEX.md`](CODEX.md)：必須和實作同步的精簡專案記憶。
 
-可直接開啟 [`index.html`](index.html) 查看視覺化企劃總覽。
+可開啟 [`docs/PRODUCT_PLAN.html`](docs/PRODUCT_PLAN.html) 查看視覺化企劃總覽。
+
+## 本機執行
+
+```bash
+npm install
+npm run dev
+```
+
+Production build 與測試：
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+## 實作結構
+
+- `src/App.tsx`：Home、Framing、Preview、Battle、X-ray 與 Retry 完整流程。
+- `src/game/data.ts`：12 張固定卡、三回合手牌、兩種 framing 路線與 fallback 文字。
+- `src/game/engine.ts`：Focus、合法出牌、Combo、戰線、勝負、X-ray 重試所需的 deterministic 規則。
+- `src/styles.css`：深色資訊戰設計、桌面與手機橫向版面。
+- `src/game/engine.test.ts`：遊戲核心單元測試。
+- `e2e/game-flow.spec.ts`：瀏覽器完整流程與手機橫向測試。
 
 ## 語言策略
 
@@ -25,9 +50,9 @@ FrameShift 是為 OpenAI Build Week 教育類別打造的辯論策略卡牌遊�
 
 ## 目前狀態
 
-- 文件基準：已同步，可進入實作。
-- App 實作：尚未開始。
-- 當前目標：Phase 1 完整垂直切片。
+- 文件基準：已同步。
+- App 實作：no-AI 垂直切片可完整遊玩。
+- 當前目標：加入 GPT-5.6 Structured Outputs、可信 evidence pack、公開部署與首次玩家測試。
 - Build Week 截止：2026-07-22 09:00 JST。
 
 ## 工作規則

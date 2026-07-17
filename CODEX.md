@@ -10,7 +10,7 @@
 
 - 名稱：FrameShift: Argument Arena。
 - 副標：Rewrite the debate. Outsmart the AI.
-- 狀態：中文開發文件已同步；App 尚未開始實作。
+- 狀態：中文文件已同步；no-AI App 垂直切片可完整遊玩。
 - MVP：一個辯題、一名 The Examiner、固定 10–12 張牌、三條戰線、三回合、Argument X-ray 與一次引導重試。
 - 每回合：四張手牌、3 Focus、最多出兩張；AI 先公開 Intent。
 - 勝負：三戰線取二；平手才比較 deterministic Persuasion。
@@ -20,36 +20,47 @@
 ## Repository 結構
 
 - `README.md`：專案入口、文件順序與語言策略。
-- `index.html`：產品與 Roadmap 視覺化總覽，不是遊戲實作。
+- `index.html`：Vite App 入口。
+- `src/App.tsx`：六個主要畫面與前端遊戲流程。
+- `src/game/data.ts`：固定卡牌、framing、手牌和 fallback 內容。
+- `src/game/engine.ts`：deterministic 遊戲規則。
+- `src/styles.css`：資訊戰 UI 與響應式版面。
+- `src/game/engine.test.ts`：規則引擎單元測試。
+- `e2e/game-flow.spec.ts`：完整瀏覽器流程與手機橫向測試。
+- `docs/PRODUCT_PLAN.html`：產品與 Roadmap 視覺化總覽。
 - `docs/PRODUCT_SPEC.md`：產品行為、遊戲規則、畫面與 MVP 驗收。
 - `docs/ROADMAP.md`：交付 Phase、exit gates、停止條件與時程。
 - `docs/ASSET_AND_CARD_GUIDE.md`：卡牌、內容權責、美術與授權。
 - `docs/PLATFORM_AND_RELEASE.md`：Web／mobile 架構、安全、隱私與上架要求。
 - `CODEX.md`：必須隨實作同步的精簡專案記憶。
-- 目前沒有 App 程式碼。
 
 ## 當前架構
 
 - React／TypeScript 響應式 Web App；
 - deterministic、平台中立的 game core；
 - 固定卡牌、辯題與 evidence pack；
-- server-side GPT-5.6 gateway，使用版本化 Structured Outputs；
+- 目前使用固定 fallback 模擬 AI 語意；下一階段加入 server-side GPT-5.6 gateway 與版本化 Structured Outputs；
 - Build Week 先部署公開 Web demo；
 - Web 穩定後以 Capacitor 封裝 iOS／Android，不採 Expo 作為本次主架構。
 
 ## Build 與執行
 
-- 產品總覽：直接開啟 `index.html`，或執行 `python3 -m http.server 4173` 後瀏覽 `http://127.0.0.1:4173`。
-- App build command 尚未建立。
+- 安裝：`npm install`；
+- 開發：`npm run dev`；
+- 型別：`npm run typecheck`；
+- 單元測試：`npm test`；
+- Production build：`npm run build`；
+- 瀏覽器流程：`npm run test:e2e`；
+- 產品總覽：`docs/PRODUCT_PLAN.html`。
 
 ## 已知缺口
 
-- 10–12 張卡的確切資料、戰線 modifiers 與平手分數權重尚未設計；
-- 人工策展 evidence pack 尚未建立；
-- GPT-5.6 schemas、prompt contracts、fallback 與 event log 尚未實作；
+- 12 張固定卡已有 demo 數值，但仍需玩家測試後平衡；
+- Evidence 卡目前仍是明確標示的 fixture，提交前必須換成可驗證來源；
+- GPT-5.6 schemas、prompt contracts、server gateway 與 runtime validation 尚未實作；
+- event log 目前只存在前端記憶體，尚未加入匯出或安全 log；
 - 尚未驗證遊戲是否在教育回饋之外也具有策略張力；
-- 尚未建立公開部署與英文提交材料。
-- 尚未建立 GitHub remote；建立遠端前需由專案負責人指定 repository 名稱與公開／私有設定。
+- 尚未建立公開部署、英文提交材料與實際 3–5 人首次玩家測試。
 
 ## 限制與假設
 
@@ -74,7 +85,7 @@
 
 ## 預定變更
 
-下一步依 `docs/ROADMAP.md` 開始 Phase 1：先定義版本化 schema、固定卡牌與 evidence fixtures，再建立可完整遊玩的 no-AI deterministic vertical slice。
+下一步完成 Phase 1 AI 與內容層：加入 server-side GPT-5.6 Structured Outputs、runtime schema validation、timeout／retry、可信 evidence pack，並部署公開 Web demo。保留現有固定 fallback，確保 API 失敗時仍可完整遊玩。
 
 ## 已完成變更
 
@@ -87,8 +98,16 @@
 - 補上 The Examiner 的人格與行為邊界；
 - 將玩家 framing 收斂為三個畫面選擇；
 - 移除 Roadmap 中重複的 Phase 3 framing divergence；
-- 定義 `Pivot` 為 Combo 效果而非第七種卡。
-- 以 `main` 為預設分支初始化本機 Git repository，commit 作者使用已設定的 BenmrChen 帳號資料。
+- 定義 `Pivot` 為 Combo 效果而非第七種卡；
+- 以 `main` 為預設分支初始化本機 Git repository，commit 作者使用已設定的 BenmrChen 帳號資料；
+- 建立公開 GitHub repository `BenmrChen/frameshift-argument-arena` 並設定 `origin`；
+- 建立 React／TypeScript／Vite App 和 MIT License；
+- 實作 Home、Framing Workshop、Battle Preview、三回合 Battle、Argument X-ray 與 Retry Comparison；
+- 實作 12 張固定卡、四張手牌、3 Focus、兩張上限、三種論證 Combo、Rebuttal → Pivot、AI Intent 與三戰線取二；
+- 兩種 framing 路線會改變命題、初始壓力、Intent 與強化卡；
+- 實作英文預設、繁中切換、桌面和平板版面及手機橫向版面；
+- 加入 Vitest 規則測試與 Playwright 完整流程測試。
+- 加入 FrameShift SVG favicon，消除瀏覽器資源 404。
 
 ## 驗證
 
@@ -97,11 +116,16 @@
 - 使用 Python `HTMLParser` 成功解析 `index.html`；
 - 確認 README 與 HTML 指向的五個本機文件目標都存在；
 - 掃描舊名稱、舊平台衝突、中文優先 UI、舊勝負規則與重複 Phase 3 framing，未發現仍會影響開發的殘留；
-- 初始化本機 Git repository，並在首次 commit 前檢查 staged diff 與 whitespace。
+- 初始化本機 Git repository，並在首次 commit 前檢查 staged diff 與 whitespace；
+- `npm run typecheck` 通過；
+- `npm test`：5 個規則引擎測試通過；
+- `npm run build`：Vite production build 成功；
+- `npm run test:e2e`：2 個 Playwright 測試通過，涵蓋語言切換、framing、三回合、X-ray、retry、手機橫向 overflow 與零 console／page errors；
+- 目視檢查 1280×800 battle／retry 和 844×390 手機橫向截圖；retry demo 的 Persuasion 由 32 提升到 38。
 
 ## 剩餘風險
 
-- 卡牌遊戲若缺少可預判的壓力與資源取捨，仍可能像學習問卷；
+- 卡牌數值與難度尚未經外部玩家驗證；
 - AI 語意輸出必須受 schema 與 fallback 約束，避免影響公平與 demo；
 - 時程只允許 Phase 1 加必要 Phase 2，原生封裝與商店上架必須賽後進行；
 - 商店政策具時效性，正式 iOS／Android 送審前必須重新確認。
