@@ -40,10 +40,8 @@ const assetUrls = {
   bush: '/assets/kenney/nature/plant_bushDetailed.glb',
   rock: '/assets/kenney/nature/rock_largeB.glb',
   mushrooms: '/assets/kenney/nature/mushroom_redGroup.glb',
-  sign: '/assets/kenney/nature/sign.glb',
   tree: '/assets/kenney/nature/tree_detailed.glb',
   pine: '/assets/kenney/nature/tree_pineTallA_detailed.glb',
-  banner: '/assets/kenney/fantasy-town/banner-green.glb',
   fenceGate: '/assets/kenney/fantasy-town/fence-gate.glb',
   fountain: '/assets/kenney/fantasy-town/fountain-round-detail.glb',
   hedgeGate: '/assets/kenney/fantasy-town/hedge-large-gate.glb',
@@ -62,14 +60,12 @@ const assetUrls = {
   crystals: '/assets/kenney/space/rock_crystalsLargeA.glb',
   dish: '/assets/kenney/space/satelliteDish_detailed.glb',
   flag: '/assets/kenney/prototype/flag.glb',
-  lever: '/assets/kenney/prototype/lever-double.glb',
-  pipeCorner: '/assets/kenney/prototype/pipe-corner.glb',
-  pipe: '/assets/kenney/prototype/pipe-section.glb',
   shield: '/assets/kenney/prototype/weapon-shield.glb',
 } as const
 
 type AssetKey = keyof typeof assetUrls
 type AssetLibrary = Map<AssetKey, THREE.Object3D>
+let assetLibraryPromise: Promise<AssetLibrary> | null = null
 
 const slotColors: Record<Exclude<SlotType, 'rebuttal'>, number> = {
   claim: 0x56aaf2,
@@ -162,7 +158,7 @@ function fittedModel(
   return object
 }
 
-async function loadAssets() {
+async function createAssetLibrary() {
   const loader = new GLTFLoader()
   const library: AssetLibrary = new Map()
   await Promise.all((Object.entries(assetUrls) as Array<[AssetKey, string]>).map(async ([key, url]) => {
@@ -174,6 +170,11 @@ async function loadAssets() {
     }
   }))
   return library
+}
+
+function loadAssets() {
+  assetLibraryPromise ??= createAssetLibrary()
+  return assetLibraryPromise
 }
 
 function createSky() {
