@@ -2,7 +2,7 @@
 
 狀態：Argument Architect 架構與合規基準
 
-最後更新：2026-07-17
+最後更新：2026-07-21
 
 本文件是產品／工程指南，不構成法律意見。正式提交商店前必須重新確認當時政策與適用法律。
 
@@ -27,7 +27,7 @@ apps/mobile              Capacitor shell 與原生設定（賽後）
 packages/game-core       藍圖、槽位、連線、Challenge 與計分
 packages/content         任務、藍圖、卡牌、evidence pack、本地化
 packages/ui              共用元件與 design tokens
-server                   AI gateway、rate limit 與 event log
+server                   AI gateway、rate limit；typed event log 為後續 target
 ```
 
 MVP 不需要一開始就建立完整 monorepo，但程式不可把規則、OpenAI call 與 UI 緊密混在一起。
@@ -40,11 +40,12 @@ MVP 不需要一開始就建立完整 monorepo，但程式不可把規則、Open
 - 不能有 hover-only action；
 - 點擊卡牌後選擇槽位是必備操作；drag-and-drop 只是快捷方式，不得成為唯一路徑；
 - 統一 pointer、touch 和 keyboard input；
-- 觸控目標尺寸舒適；
+- 手機橫向的主要操作至少 44 × 44 px；較小的視覺 info control 必須以 invisible hit area 擴大實際命中範圍；
 - 支援 safe area；
 - 不使用固定 desktop viewport；
 - 手機寬度仍能閱讀卡牌重點、槽位狀態與 Challenge target；
 - 鍵盤操作可以在手牌、合法槽位、卡牌詳情與確認按鈕之間完成整個回合；
+- modal／resolution dialog 必須 trap focus，Escape 關閉適用的 modal，關閉後焦點回到原觸發 control；
 - 連線有效性、Crack 與必要槽位不可只靠顏色傳達；
 - orientation change 不得清除遊戲狀態；
 - storage 必須經過抽象介面，不散落直接呼叫 `localStorage`；

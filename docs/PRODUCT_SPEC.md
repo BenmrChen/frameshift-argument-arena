@@ -2,7 +2,7 @@
 
 狀態：`In progress` — Phase 1 可玩垂直切片已實作，competition-ready 驗收尚未完成
 
-最後更新：2026-07-18
+最後更新：2026-07-21
 
 ## 1. 產品定義
 
@@ -26,9 +26,9 @@
 
 ### 現行實作聲明
 
-- 已實作：完整六段 3D 流程、兩條立場相符的藍圖、16 張卡、三回合 deterministic engine、Challenge 重新評估、Repair 前後比較、Crack 錨點、英文／繁中完整成功旅程、server-only GPT-5.6 教練 gateway 與 fallback；
-- 部分實作：responsive／accessibility rescue（缺 WebGL hard failure、modal focus restore 與低階實機）、GPT production evidence；
-- 尚未通過：`scope`／`relation` 連線、公開部署、真實 authenticated GPT response、首次玩家與五分鐘成效；
+- 已實作：完整六段 3D 流程、兩條立場相符的藍圖、16 張卡、tag／scope／relation deterministic engine、Challenge 重新評估、Repair 前後比較、Evidence 方法／範圍／限制、Crack 錨點、三步回合導引、WebGL hard-failure rescue、modal focus trap／restore、44 px 主要觸控目標、英文／繁中完整成功旅程、server-only GPT-5.6 教練 gateway 與 fallback；
+- 部分實作：responsive／accessibility（尚缺低階實機效能證據）、typed EventLog／replay contract、GPT production evidence；
+- 尚未通過：公開部署、真實 authenticated GPT response、首次玩家與五分鐘成效；
 - 本文件後續段落描述的是 Approved target。只有在第 11 節對應 acceptance 有程式與證據時，才算 Shipped。
 
 ### 設計參考與邊界
@@ -132,9 +132,9 @@ Claim、Reason、Evidence 與 Warrant 是所有藍圖的四個必要槽位。Bou
 - **Evidence ↔ Warrant**：是否清楚說明證據如何支持理由；
 - **Boundary ↔ Blueprint**：是否真正處理 The Examiner 提出的反例。
 
-連線由 deterministic tags 和策展內容決定。GPT 可以解釋連線，不能宣告一條原本無效的連線為有效。
+連線由 deterministic tags、scope、relation 和策展內容共同決定。相鄰卡必須有 shared semantic tag、適用範圍不可向外推得過廣，且推論方式必須相容；失敗時 UI 會指出是想法、範圍或推論不合。GPT 可以解釋連線，不能宣告一條原本無效的連線為有效。
 
-> 現況差異：目前 engine 只以 shared semantic tags 判定連線，尚未實作本節的 `scope` 與 `relation` 相容性。提交前必須二選一：完成 schema／規則／測試，或把 target 降級為 tag-only 並將 scope／relation 移到後續版本。
+實作證據：`src/game/types.ts`、`src/game/engine.ts`、`src/game/engine.test.ts`；scope mismatch 與 relation mismatch 都有獨立回歸測試。
 
 ## 6. 回合與對手
 
@@ -145,7 +145,7 @@ Claim、Reason、Evidence 與 Warrant 是所有藍圖的四個必要槽位。Bou
 - 每回合最多部署兩張卡；
 - 元件卡只能放進相容槽位；已占用槽位可花 1 Focus 替換；
 - Rebuttal 是回應 Challenge 的戰術卡，不佔用藍圖槽位；
-- 玩家確認後，規則引擎先結算槽位、連線與 Crack，AI 再根據同一份 event log 產生語意回饋。
+- 玩家確認後，規則引擎先結算槽位、連線與 Crack，AI 再根據由 authoritative state 產生的 sanitized deterministic snapshot 回饋；版本化 typed EventLog 仍是尚未完成的 P1。
 
 ### Coach Nova／The Examiner
 
@@ -292,10 +292,12 @@ The Examiner 是規則層的藍圖審查角色；玩家介面以圓潤友善的 
 - 放對類型但語意不相容的卡，不會被計為有效連線；
 - 每回合固定四張手牌、3 Focus、最多兩張牌；
 - Challenge 在玩家決策前可見，且指向具體槽位或連線；
-- 相同 event log 必須產生相同 Blueprint complete、Crack 與 Mastery；
+- 相同 Blueprint／turn／board 輸入必須產生相同 Blueprint complete、Crack 與 Mastery；typed EventLog／replay contract 尚待完成；
 - AI output 無法修改受保護規則欄位；
 - Evidence 卡不顯示無來源數字；
 - AI 失敗時使用 fallback 且不中斷遊戲；
+- WebGL 初始化失敗時顯示雙語 2D rescue，玩家能繼續進行或重試 3D；
+- 對話框會鎖定焦點並在關閉後回到觸發按鈕；手機橫向主要操作目標至少 44 px；
 - 新玩家不需開發者說明即可完成第一次部署。（尚缺外部證據）
 - 有公開可測試網址。（missing）
 

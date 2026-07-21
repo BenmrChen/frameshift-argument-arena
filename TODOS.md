@@ -1,6 +1,6 @@
 # FrameShift TODOs
 
-最後更新：2026-07-18
+最後更新：2026-07-21
 原則：P0 全部關閉前不開始 P2；完成項目必須附 commit、測試或外部證據。
 
 ## P0 — OpenAI Build Week submission blockers
@@ -17,12 +17,12 @@
 
 ## P1 — High-value credibility and UX
 
-- [ ] **P1-01 Semantic contract** — 實作真正的 `scope`／`relation` schema、curated compatibility 與測試；若截止前不做，將所有文件降級為 tag-only 現況並列為賽後項目。
+- [x] **P1-01 Semantic contract** — `e44123f`；`Card.scope`／`Card.relation`、shared tag＋scope subset＋relation compatibility 與 mismatch tests 已完成，UI 會區分想法、範圍與推論不合。
 - [ ] **P1-02 Typed EventLog** — UI、replay 與 GPT 解釋共享版本化事件資料，不從畫面 state 逆推。
-- [ ] **P1-03 Rescue states** — 已完成雙語 3D loading、offline 與 GPT timeout／rate-limit fallback；仍缺 WebGL 初始化失敗的可操作 2D rescue 與測試。
-- [ ] **P1-04 Evidence quality** — 每張 Evidence 增加 method／scope metadata，X-ray 顯示來源適用限制。
-- [ ] **P1-05 Accessibility** — safe-area、Crack 非顏色提示、screen-reader status 已完成；仍缺 modal focus trap／關閉後焦點 restore 與全旅程 44px touch-target audit。
-- [ ] **P1-06 Performance budget** — GLB prototype 已改為 module-level cache、未使用素材從載入清單移除，完整旅程由每畫面 31 次降為整頁 26 次；仍需低階手機量測 scene ready、GPU memory 與 635.8 kB raw／162.8 kB gzip 3D chunk。
+- [x] **P1-03 Rescue states** — `e44123f`；雙語 3D loading、WebGL 初始化失敗的明亮 2D rescue／重試、offline 與 GPT timeout／rate-limit fallback 均有可操作路徑；mock WebGL failure E2E 通過。
+- [x] **P1-04 Evidence quality** — `e44123f`；每張 Evidence 具 method／scope metadata，詳情與 X-ray 直接顯示來源適用限制。
+- [x] **P1-05 Accessibility** — `e44123f`；safe-area、Crack 非顏色提示、screen-reader status、modal focus trap／restore 與手機橫向主要操作 44px audit 已完成；鍵盤／viewport E2E 通過。
+- [ ] **P1-06 Performance budget** — GLB prototype 已改為 module-level cache、未使用素材從載入清單移除，完整旅程由每畫面 31 次降為整頁 26 次；仍需低階手機量測 scene ready、GPU memory 與 637.1 kB raw／163.4 kB gzip 3D chunk。
 - [x] **P1-07 Framing consequence depth** — `523ac18`；`side` 會切換可玩路線／手牌／Challenge，`criterion` 會改變 proposition、偏好標籤與第三回合補強卡，並有內容測試。
 
 ## P2 — After Build Week

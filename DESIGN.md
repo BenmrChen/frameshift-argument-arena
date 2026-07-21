@@ -1,7 +1,7 @@
 # FrameShift Visual System
 
 Status: implementation source of truth
-Last updated: 2026-07-17
+Last updated: 2026-07-21
 
 ## 1. Product feeling
 
@@ -55,11 +55,13 @@ Never copy AWS logos, service icons, card fronts, characters, named levels, or a
 - Coach Nova occupies an actual position in the world and reacts to play.
 - The hand is a shallow bottom rail. At 1080 px square it may use at most 29% of the height.
 - Round, scores, Focus, and Deploy stay in edge HUD modules. Avoid sidebars taller than half the scene.
+- The hand rail always exposes a three-beat turn guide—pick, place, deploy—and advances its active state with the player; onboarding must not depend on a paragraph of instructions.
 
 ### Supporting screens
 
 - Framing and detail screens may use panels, but retain the same sky, toy materials, chunky borders, and scenic depth.
 - Results show the completed diorama first and analysis second.
+- WebGL failure preserves the bright world language through a lightweight 2D diorama, explains that the rules still work, and offers both continued play and a 3D retry; never replace the game with a dark error panel.
 
 ## 4. Argument monuments
 

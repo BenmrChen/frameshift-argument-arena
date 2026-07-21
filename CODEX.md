@@ -1,6 +1,6 @@
 # OpenAI Build Week 專案記憶
 
-最後更新：2026-07-18
+最後更新：2026-07-21
 
 ## 專案目的
 
@@ -21,15 +21,15 @@
 ## Repository 結構
 
 - `src/App.tsx`：完整六段玩家流程、四關校準與清晰度、雙語、音效、點擊／拖放、Evidence 詳情與狀態管理。
-- `src/Arena3D.tsx`：延遲載入的 Three.js Idea Archipelago／Argument Workshop、GLB loader、即時光影、3D Coach Nova、五座論證紀念物、不透明施工模型、鏡頭視差與部署成形動畫。
+- `src/Arena3D.tsx`：延遲載入的 Three.js Idea Archipelago／Argument Workshop、GLB loader、即時光影、3D Coach Nova、五座論證紀念物、不透明施工模型、鏡頭視差、部署成形動畫，以及 WebGL 初始化／context loss 的可操作 2D rescue。
 - `src/styles.css`：model-first 遊戲構圖、玩具式 HUD／按鈕、低覆蓋模型標牌、手牌 dock、Fredoka／Nunito Sans 字體、響應式與可存取狀態。
-- `src/game/types.ts`：Blueprint、Card、Challenge、Board、TurnResult、BlueprintReview 等型別。
+- `src/game/types.ts`：Blueprint、Card、CardScope、CardRelation、Challenge、Board、TurnResult、BlueprintReview 等型別。
 - `src/game/data.ts`：兩條 Blueprint、16 張卡、6 個 Challenge、固定手牌與來源資料。
-- `src/game/engine.ts`：合法部署、Focus、連線、Crack、Mastery、repair 的純函式引擎。
+- `src/game/engine.ts`：合法部署、Focus、tag／scope／relation 連線、Crack、Mastery、repair 的純函式引擎。
 - `src/game/engine.test.ts`、`src/game/data.test.ts`：規則、repair closure、framing consequence 與內容可完成性測試。
 - `src/ai/`：GPT 教練 contracts、sanitized snapshots、browser client、deterministic fallback 與測試。
 - `api/coach.ts`：server-only Responses API／GPT-5.6 Structured Outputs gateway。
-- `e2e/game-flow.spec.ts`：6 條玩家瀏覽器流程與桌機、1080×1080 繁中及手機視覺證據。
+- `e2e/game-flow.spec.ts`、`e2e/accessibility-rescue.spec.ts`：8 條玩家瀏覽器流程與桌機、1080×1080 繁中、手機、focus／touch 及 WebGL failure 視覺證據。
 - `docs/PRODUCT_SPEC.md`：現行產品行為與驗收。
 - `docs/ROADMAP.md`：提交前 GPT gateway、部署、外部測試與賽後方向。
 - `docs/ASSET_AND_CARD_GUIDE.md`、`docs/PLATFORM_AND_RELEASE.md`：內容、美術、可存取性與發布邊界。
@@ -64,7 +64,7 @@
 
 ## 預定變更
 
-Repository 內的 Build Week 最終 review／repair／localization／GPT gateway 工作已完成。下一批工作只處理外部 gate：公開部署、真實 GPT-5.6 response evidence、桌面／手機無痕 smoke test、3–5 位首次玩家、外測前三大阻塞、三分鐘有聲影片、Devpost 文案與 `/feedback` Session ID。`scope`／`relation`、WebGL hard failure rescue、modal focus restore 與低階裝置效能若無法在不威脅提交穩定性的前提下完成，維持誠實 P1，不冒充 shipped。
+Repository 內的 Build Week 最終 review／repair／localization／GPT gateway、scope／relation、Evidence quality、WebGL rescue 與 modal／touch accessibility 已完成。下一批工作只處理外部 gate 與兩個誠實的內部 P1：公開部署、真實 GPT-5.6 response evidence、桌面／手機無痕 smoke test、3–5 位首次玩家、外測前三大阻塞、typed EventLog、低階裝置效能、三分鐘有聲影片、Devpost 文案與 `/feedback` Session ID。
 
 ## 已完成變更
 
@@ -92,20 +92,24 @@ Repository 內的 Build Week 最終 review／repair／localization／GPT gateway
 - Repair 會用 repaired board 重新評估所有原 Challenge，列出 resolved／introduced Crack，返回 X-ray 後不回退；
 - 將 Repair 重建成同一 3D Workshop 的 before／after 遊戲場景，清楚顯示 64→94、1 Crack→0 Crack、換卡與原因；
 - 加入 typed deployment error、雙語 `aria-live`、Nova Scan、卡牌 statement、Crack slot／connection 錨點；
+- 以 shared semantic tag、scope subset 與 relation compatibility 共同判定三條核心連線，並在藍圖標示想法／範圍／推論不合；
+- Evidence 增加雙語 method／scope metadata，詳情與 X-ray 的證據透鏡顯示方法、來源範圍與限制；
+- Build 手牌列加入「選牌 → 放槽 → 確認部署」三步狀態導引；WebGL 無法初始化或 context lost 時顯示明亮雙語 2D rescue，可繼續玩或重試 3D；
+- Details 與回合結算 dialog 完成 focus trap／restore，手機橫向主要操作具 44 px 觸控目標；
 - 讓 `side` 真正切換路線／牌組／Challenge，`criterion` 改變命題、偏好與第三回合補強卡，統一 `enforceability` tag；
 - 完成 server-only GPT-5.6 Responses API gateway、Structured Outputs、sanitized snapshot、權限邊界、visible fallback 與 13 個 AI tests；
 - 完成全旅程繁中、語言偏好 reload、動態 `html lang` 與英文 leakage E2E；
 - 3D GLB prototype 改為 module-level promise cache，刪除 5 個未使用載入項，完整旅程不再每個畫面重 parse；
-- 完成 5 個 Vitest 檔案、33 個 unit／contract tests 與 6 條 Playwright 玩家流程；
+- 完成 5 個 Vitest 檔案、35 個 unit／contract tests 與 8 條 Playwright 玩家流程；
 - 同步 README、PRD、Roadmap、素材／平台文件與產品總覽。
 
 ## 驗證
 
 - `npm run typecheck`：通過；
-- `npm test`：5 個檔案、33 個測試全部通過；
-- `npm run build`：Vite production build 成功（主程式 347.22 kB／gzip 107.43 kB、延遲載入 Arena3D 635.81 kB／gzip 162.84 kB、CSS 157.12 kB／gzip 32.17 kB）；
-- `npm run test:e2e`：6 條流程全部通過；涵蓋非法部署理由、完整成功、語意裂痕→repair→返回 X-ray、替代 framing、完整繁中與 reload、1080×1080、desktop／phone Repair、手機橫向、鍵盤部署、modal Escape、直向提示、WebGL context 與 console error 檢查；
-- 視覺檢查 `artifacts/architect-calibration-zh.png`、`architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete.png`、`architect-repair.png` 與 `architect-phone-build.png`；
+- `npm test`：5 個檔案、35 個測試全部通過；
+- `npm run build`：Vite production build 成功（主程式 351.32 kB／gzip 108.65 kB、延遲載入 Arena3D 637.06 kB／gzip 163.40 kB、CSS 162.64 kB／gzip 33.33 kB）；
+- `npm run test:e2e`：8 條流程全部通過；涵蓋非法部署理由、完整成功、scope／relation 語意裂痕→repair→返回 X-ray、替代 framing、完整繁中與 reload、1080×1080、desktop／phone Repair、手機橫向、三步回合導引、鍵盤部署、modal focus trap／restore、44 px 主要觸控目標、直向提示、WebGL 初始化失敗 2D rescue 與 console error 檢查；
+- 視覺檢查 `artifacts/architect-calibration-zh.png`、`architect-arena-home.png`、`architect-arena-preview.png`、`architect-arena-build.png`、`architect-arena-clash.png`、`architect-arena-preview-zh.png`、`architect-arena-build-zh.png`、`architect-complete-zh.png`、`architect-repair.png`、`architect-phone-guide.png` 與 `architect-webgl-rescue.png`；
 - 1080×1080 Preview／Build 截圖確認未建造施工模型為完全不透明，具正常深度遮擋、投影與接觸陰影；
 - 1080×1080 Preview／Build 截圖確認任務正文、Coach 提問、模型名稱、必要模組與操作文字符合桌機字級下限且未互相遮擋；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
@@ -117,8 +121,7 @@ Repository 內的 Build Week 最終 review／repair／localization／GPT gateway
 - 尚無同步 PvP；需以首次玩家測試確認 Coach Nova 的親和力、卡牌可讀性、首次部署時間與五分鐘完成率；
 - 尚無公開部署網址與真實首次玩家測試；
 - GPT schemas、gateway、runtime validation、request budget 與 fallback 已實作；尚無 final public environment 的真實 authenticated response ID；
-- `scope`／`relation` 尚未參與 connection engine；現行 shipped contract 是 shared semantic tags；
-- WebGL 初始化失敗、modal focus trap／restore 與全旅程 44px touch-target audit 尚未完成；
+- UI、replay 與 GPT snapshot 尚未共用版本化 typed EventLog；目前 deterministic review 仍從 turns／board state 計算；
 - 16 張卡的語意與難度仍需以 3–5 位外部玩家校正；
 - Evidence pack 雖有來源與限制，提交前仍應逐張做內容審閱；
 - 正式 iOS／Android 送審前必須重新確認當時商店政策。

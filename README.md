@@ -1,6 +1,6 @@
 # FrameShift: Argument Architect
 
-> Build Week status: the bilingual 3D product, deterministic repair loop, guarded GPT-5.6 gateway, and automated journeys are implemented. Public deployment, an authenticated production GPT call, first-player evidence, and the final submission video are not complete yet.
+> Build Week status: the bilingual 3D product, scoped semantic rules, deterministic repair loop, guarded GPT-5.6 gateway, WebGL rescue, and automated journeys are implemented. Public deployment, an authenticated production GPT call, first-player evidence, and the final submission video are not complete yet.
 
 **Build the argument. Grow every idea.**
 
@@ -13,9 +13,9 @@ The game combines a bright, original Three.js learning world with a deterministi
 Current evidence:
 
 - Playable Home → Calibration → Blueprint Preview → three-round Build → Argument X-ray → Repair journey;
-- two position-aware framing routes, 16 curated bilingual cards, six challenges, deterministic scoring, 33 unit/contract tests, and six Playwright journeys;
+- two position-aware framing routes, 16 curated bilingual cards, six challenges, deterministic tag/scope/relation scoring, 35 unit/contract tests, and eight Playwright journeys;
 - original model-first 3D academy using locally hosted CC0 assets with recorded provenance;
-- responsive desktop and phone-landscape interaction, click, drag-and-drop, keyboard focus, and reduced-motion support;
+- responsive desktop and phone-landscape interaction, click, drag-and-drop, trapped/restored dialog focus, 44 px primary touch targets, reduced-motion support, and a playable 2D rescue when WebGL fails;
 - remaining submission blockers and their evidence gates are tracked in [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md) and [`TODOS.md`](TODOS.md).
 
 ## 中文簡介
@@ -31,10 +31,11 @@ FrameShift 是一款為 OpenAI Build Week Education 類別設計、以五分鐘�
 - 任務星級、Architect Rank、Coach 提問、Focus 能量與關卡獎勵構成低壓力遊戲 HUD；
 - 兩條會依行為、場景與立場改變必要槽位、手牌與 Challenge 順序的 framing 路線，判準也會改變偏好標籤與後期補強卡；
 - 16 張雙語策展卡牌、6 種 Challenge、固定四張手牌、3 Focus 與每回合兩次行動；
-- deterministic 合法部署、替換成本、語意連線、Crack、完成條件與 Mastery；
+- deterministic 合法部署、替換成本、tag／scope／relation 語意連線、Crack、完成條件與 Mastery；
+- 選牌 → 放入發光槽位 → 確認部署的三步回合導引，以及顯示 Evidence 方法、來源範圍與限制的結果頁；
 - 點擊選槽與 drag-and-drop、鍵盤焦點、reduced motion、Web Audio 回饋與靜音；
 - 英文／繁體中文切換、語言偏好保存、桌機與手機橫向響應式介面；
-- 有來源與限制說明的 Evidence 卡，以及完全離線可玩的策展 fallback。
+- 有來源、方法、適用範圍與限制說明的 Evidence 卡，以及完全離線可玩的策展 fallback；WebGL 無法初始化時也能繼續使用 2D 學習棋盤並重試場景。
 
 產品只參考 AWS Card Clash「選擇方案、將正確卡牌放入缺口、完成結構」的互動學習循環，不複製 AWS 的服務、卡牌、關卡、美術或數值。FrameShift 的自有機制是 framing、論證藍圖、語意連線、公開 Challenge、Crack 與引導式 repair。
 
@@ -67,7 +68,7 @@ The deterministic fixture path needs no account, network request, or sample-data
 - `src/game/engine.test.ts`：Focus、部署、framing、連線、Crack、determinism 與 repair 單元測試。
 - `src/ai/`：版本化 request/response schema、sanitized snapshot、browser client、deterministic fallback 與 contract tests。
 - `api/coach.ts`：server-only OpenAI Responses API gateway、GPT-5.6 Structured Outputs、timeout／refusal／rate-limit／schema rescue。
-- `e2e/game-flow.spec.ts`：完整成功、裂痕修復、四關 framing、繁中本地化、鍵盤操作，以及 1080×1080 與手機橫向流程。
+- `e2e/game-flow.spec.ts`、`e2e/accessibility-rescue.spec.ts`：完整成功、裂痕修復、四關 framing、繁中本地化、鍵盤／focus、WebGL failure rescue、44 px 主要觸控目標，以及 1080×1080 與手機橫向流程。
 - `docs/PRODUCT_SPEC.md`：產品規格與 MVP 驗收。
 - `docs/PRODUCT_PLAN.html`：可直接開啟的視覺化產品總覽。
 
@@ -86,7 +87,7 @@ Implementation references: [GPT-5.6 model](https://developers.openai.com/api/doc
 
 Codex was used for product and engineering review, the argument-game pivot, deterministic rules and tests, the original 3D interaction layer, localization and responsive QA, asset/license tracing, and this final Build Week readiness audit. The submission will include the primary Codex task `/feedback` Session ID after the final public build is verified.
 
-Evidence 卡只顯示已策展來源與適用限制。Mastery 衡量論證結構，不宣告玩家的現實立場為真。
+Evidence 卡只顯示已策展來源、方法、適用範圍與限制。Mastery 衡量論證結構，不宣告玩家的現實立場為真。
 
 ## Build Week change scope
 

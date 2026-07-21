@@ -2,7 +2,7 @@
 
 狀態：Argument Architect 視覺與內容基準
 
-最後更新：2026-07-17
+最後更新：2026-07-21
 
 ## 1. 核心原則
 
@@ -47,7 +47,7 @@
 10. Evidence 卡的來源狀態與限制；
 11. 選配的無文字插畫或抽象符號。
 
-卡面只放玩家決策需要的最小資訊。來源、scope 對照和連線失敗原因放在可點擊／觸控的 detail panel，不依賴 hover。
+卡面只放玩家決策需要的最小資訊。來源、方法、scope 對照和連線失敗原因放在可點擊／觸控的 detail panel，不依賴 hover；X-ray 另提供精簡的 Evidence Lens，讓結算時仍看得到來源範圍與限制。
 
 ## 4. 卡牌類型
 
@@ -80,7 +80,7 @@ MVP 不做稀有度、卡包或純數值攻擊卡。
 - The Examiner 根據已選 Challenge 生成的針對性台詞；
 - 有效／無效連線的解釋；
 - Evidence 與當前任務的關聯性與限制說明；
-- 引用 event log 的 X-ray 與 repair 回饋。
+- 引用已驗證 deterministic snapshot 的 X-ray 與 repair 回饋；未來 typed EventLog 完成後改讀同一版本化事件資料。
 
 ### 保護規則
 

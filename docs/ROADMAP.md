@@ -2,7 +2,7 @@
 
 狀態：Phase 1 可玩垂直切片完成；exit gate 未通過，Phase 2 competition-ready 收尾進行中
 
-最後更新：2026-07-18
+最後更新：2026-07-21
 
 ## 執行原則
 
@@ -27,7 +27,7 @@ Exit gate：
 
 ## Phase 1：無 AI 的藍圖核心（partial）
 
-**成果：** 已有一個不依賴模型、可完整玩完並通過英文／繁中瀏覽器旅程的論證建構垂直切片；Repair comparison、Challenge 重算、非法部署回饋已完成。`scope`／`relation`、公開部署與外部測試尚未通過，因此 Phase 1 不標記 complete。
+**成果：** 已有一個不依賴模型、可完整玩完並通過英文／繁中瀏覽器旅程的論證建構垂直切片；Repair comparison、Challenge 重算、非法部署回饋與 tag／scope／relation 連線已完成。公開部署、typed EventLog 與外部測試尚未通過，因此 Phase 1 不標記 complete。
 
 ### 必做
 
@@ -88,7 +88,7 @@ Exit gate：
 - 對比、鍵盤焦點、reduced motion 與觸控尺寸；
 - 穩定可錄影的 fixture mode。
 
-已完成項目包括 3D Repair Workshop、卡牌 statement／Nova Scan、Crack 錨點、雙語錯誤、語言偏好保存、safe-area、可讀字級與 GLB prototype cache。仍缺 WebGL hard failure rescue、modal focus restore 與低階實機效能證據。
+已完成項目包括 3D Repair Workshop、卡牌 statement／Nova Scan、三步回合導引、Crack 錨點、Evidence method／scope／limitation、雙語錯誤、語言偏好保存、safe-area、可讀字級、WebGL hard-failure 2D rescue、modal focus trap／restore、44 px 主要觸控目標與 GLB prototype cache。仍缺低階實機效能證據。
 
 ### 影響證據
 
