@@ -57,6 +57,8 @@ function cardAt(slot: SlotType, board: Board): CoachCardSnapshot | null {
         title: card.source.title,
         publisher: card.source.publisher,
         year: card.source.year,
+        method: card.source.method,
+        scope: card.source.scope,
         limitation: card.source.limitation,
       },
     } : {}),

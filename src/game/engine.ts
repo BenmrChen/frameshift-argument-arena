@@ -9,6 +9,51 @@ const connectionDefinitions: Array<Pick<ConnectionResult, 'id' | 'from' | 'to'>>
 
 const semanticTags = new Set(['assessment', 'validity', 'authorship', 'learning', 'guidance', 'fairness', 'access', 'enforceability'])
 
+const isScopeSubset = (candidate: Card['scope'], container: Card['scope']) => (
+  candidate.every((scope) => container.includes(scope))
+)
+
+function scopesAlign(id: ConnectionResult['id'], fromCard: Card, toCard: Card) {
+  if (id === 'evidence-warrant') return isScopeSubset(fromCard.scope, toCard.scope)
+  return isScopeSubset(toCard.scope, fromCard.scope)
+}
+
+function relationsAlign(id: ConnectionResult['id'], fromCard: Card, toCard: Card) {
+  if (id === 'claim-reason') {
+    return fromCard.relation === 'normative' && (toCard.relation === 'causal' || toCard.relation === 'definition')
+  }
+  return fromCard.relation === toCard.relation
+}
+
+export function evaluateConnection(
+  id: ConnectionResult['id'],
+  fromCard: Card | null,
+  toCard: Card | null,
+): Pick<ConnectionResult, 'valid' | 'sharedTags' | 'scopeCompatible' | 'relationCompatible' | 'failure'> {
+  if (!fromCard || !toCard) {
+    return { valid: false, sharedTags: [], scopeCompatible: false, relationCompatible: false, failure: 'missing-card' }
+  }
+
+  const sharedTags = fromCard.tags.filter((tag) => semanticTags.has(tag) && toCard.tags.includes(tag))
+  const scopeCompatible = scopesAlign(id, fromCard, toCard)
+  const relationCompatible = relationsAlign(id, fromCard, toCard)
+  const failure = sharedTags.length === 0
+    ? 'no-shared-tag'
+    : !scopeCompatible
+      ? 'scope-mismatch'
+      : !relationCompatible
+        ? 'relation-mismatch'
+        : null
+
+  return {
+    valid: failure === null,
+    sharedTags,
+    scopeCompatible,
+    relationCompatible,
+    failure,
+  }
+}
+
 export const getCard = (id: string): Card => {
   const card = cards.find((item) => item.id === id)
   if (!card) throw new Error(`Unknown card: ${id}`)
@@ -19,10 +64,7 @@ export function getConnections(board: Board): ConnectionResult[] {
   return connectionDefinitions.map((definition) => {
     const fromCard = board[definition.from] ? getCard(board[definition.from]!) : null
     const toCard = board[definition.to] ? getCard(board[definition.to]!) : null
-    const sharedTags = fromCard && toCard
-      ? fromCard.tags.filter((tag) => semanticTags.has(tag) && toCard.tags.includes(tag))
-      : []
-    return { ...definition, valid: sharedTags.length > 0, sharedTags }
+    return { ...definition, ...evaluateConnection(definition.id, fromCard, toCard) }
   })
 }
 

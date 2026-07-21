@@ -630,10 +630,13 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
   const hostRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<SceneController | null>(null)
   const [failed, setFailed] = useState(false)
+  const [retryKey, setRetryKey] = useState(0)
+  const locale = document.documentElement.lang === 'zh-TW' ? 'zh-TW' : 'en'
 
   useEffect(() => {
     const host = hostRef.current
     if (!host) return
+    setFailed(false)
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
@@ -652,6 +655,20 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(renderer.domElement)
+    let stopped = false
+    let frame = 0
+    const failScene = () => {
+      if (stopped) return
+      stopped = true
+      cancelAnimationFrame(frame)
+      renderer.domElement.hidden = true
+      setFailed(true)
+    }
+    const handleContextLost = (event: Event) => {
+      event.preventDefault()
+      failScene()
+    }
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost)
 
     const scene = new THREE.Scene()
     scene.fog = new THREE.Fog(0xbdeafa, 18, 44)
@@ -715,7 +732,6 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     let maquettes = new Map<Exclude<SlotType, 'rebuttal'>, THREE.Group>()
     let coach: THREE.Group | null = null
     let assets: AssetLibrary | null = null
-    let stopped = false
     let ready = false
     let desiredSlots = activeSlots
     let desiredTarget = target
@@ -788,7 +804,6 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
     }
     window.addEventListener('pointermove', pointerMove, { passive: true })
 
-    let frame = 0
     const startedAt = performance.now()
     const render = () => {
       if (stopped) return
@@ -834,7 +849,12 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       camera.position.x += (targetX - camera.position.x) * .025
       camera.position.y += (targetY - camera.position.y) * .025
       camera.lookAt(lookAt)
-      renderer.render(scene, camera)
+      try {
+        renderer.render(scene, camera)
+      } catch {
+        failScene()
+        return
+      }
       frame = requestAnimationFrame(render)
     }
 
@@ -856,6 +876,7 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('pointermove', pointerMove)
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost)
       scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh || object instanceof THREE.LineSegments || object instanceof THREE.Points)) return
         if (object.userData.owned) object.geometry.dispose()
@@ -866,13 +887,16 @@ export function Arena3D({ mode, activeSlots = [], target, eventKey = 0, result, 
       renderer.dispose()
       renderer.domElement.remove()
     }
-  }, [mode, result])
+  }, [mode, result, retryKey])
 
   useEffect(() => {
     controllerRef.current?.update(activeSlots, eventKey, target)
   }, [activeSlots.join(','), eventKey, target])
 
-  return <div ref={hostRef} className={`arena-3d ${className} ${failed ? 'webgl-failed' : ''}`} aria-hidden="true">
-    {failed && <span>3D ARENA OFFLINE</span>}
+  return <div ref={hostRef} className={`arena-3d ${className} ${failed ? 'webgl-failed' : ''}`} aria-hidden={failed ? undefined : true}>
+    {failed && <div className="arena-rescue">
+      <div className="rescue-diorama" aria-hidden="true"><span className="rescue-sun" /><span className="rescue-cloud cloud-one" /><span className="rescue-cloud cloud-two" /><span className="rescue-island"><i /><i /><b>N</b></span></div>
+      <div className="rescue-message" aria-live="polite"><span>N</span><div><strong>{locale === 'en' ? 'The 3D world is taking a break.' : '3D 世界暫時休息中。'}</strong><p>{locale === 'en' ? 'The learning board still works. Keep building in 2D, or retry the scene.' : '學習棋盤仍可正常遊玩；你可以繼續建造，或重試場景。'}</p></div><button type="button" onClick={() => setRetryKey((value) => value + 1)}>{locale === 'en' ? 'Retry 3D' : '重試 3D 場景'}</button></div>
+    </div>}
   </div>
 }

@@ -2,6 +2,8 @@ export type Locale = 'en' | 'zh-TW'
 export type SlotType = 'claim' | 'reason' | 'evidence' | 'warrant' | 'boundary'
 export type CardType = SlotType | 'rebuttal'
 export type Side = 'support' | 'oppose'
+export type CardScope = 'formal-assessment' | 'learning-activities' | 'access-support'
+export type CardRelation = 'causal' | 'normative' | 'definition' | 'exception' | 'counter'
 
 export type LocalizedText = Record<Locale, string>
 
@@ -17,6 +19,8 @@ export interface Source {
   publisher: string
   year: number
   url: string
+  method: LocalizedText
+  scope: LocalizedText
   limitation: LocalizedText
 }
 
@@ -29,7 +33,8 @@ export interface Card {
   cost: number
   allowedSlots: SlotType[]
   tags: string[]
-  relation?: 'causal' | 'normative' | 'definition' | 'exception' | 'counter'
+  scope: CardScope[]
+  relation: CardRelation
   counters?: string[]
   source?: Source
 }
@@ -74,6 +79,9 @@ export interface ConnectionResult {
   to: SlotType
   valid: boolean
   sharedTags: string[]
+  scopeCompatible: boolean
+  relationCompatible: boolean
+  failure: 'missing-card' | 'no-shared-tag' | 'scope-mismatch' | 'relation-mismatch' | null
 }
 
 export interface TurnResult {

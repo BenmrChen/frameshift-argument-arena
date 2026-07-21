@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createBlueprint, defaultFraming } from './data'
-import { actionCost, boardFromTurns, getConnections, isSelectionLegal, repairBoard, resolveTurn, reviewBlueprint, selectionCost, validateAction } from './engine'
+import { actionCost, boardFromTurns, evaluateConnection, getCard, getConnections, isSelectionLegal, repairBoard, resolveTurn, reviewBlueprint, selectionCost, validateAction } from './engine'
 import type { Board, PlacementAction, TurnResult } from './types'
 
 const play = (blueprint = createBlueprint(defaultFraming)) => {
@@ -93,7 +93,30 @@ describe('blueprint review', () => {
     const board: Board = {
       claim: 'claim-integrity', reason: 'reason-guidance', evidence: 'evidence-access', warrant: 'warrant-convenience',
     }
-    expect(getConnections(board).filter((connection) => connection.valid)).toHaveLength(1)
+    expect(getConnections(board).filter((connection) => connection.valid)).toHaveLength(0)
+  })
+
+  it('rejects a shared tag when the evidence scope exceeds the reason scope', () => {
+    const board: Board = {
+      reason: 'reason-guidance',
+      evidence: 'evidence-access',
+    }
+    const connection = getConnections(board).find((item) => item.id === 'reason-evidence')
+
+    expect(connection?.sharedTags).toContain('fairness')
+    expect(connection?.scopeCompatible).toBe(false)
+    expect(connection?.failure).toBe('scope-mismatch')
+  })
+
+  it('rejects an evidence-to-warrant relation mismatch even when tags and scope align', () => {
+    const evidence = getCard('evidence-authenticity')
+    const mismatchedWarrant = { ...getCard('warrant-measurement'), relation: 'definition' as const }
+    const connection = evaluateConnection('evidence-warrant', evidence, mismatchedWarrant)
+
+    expect(connection.sharedTags).toContain('validity')
+    expect(connection.scopeCompatible).toBe(true)
+    expect(connection.relationCompatible).toBe(false)
+    expect(connection.failure).toBe('relation-mismatch')
   })
 
   it('marks an unanswered challenge as a crack', () => {

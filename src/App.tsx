@@ -35,7 +35,7 @@ const copy = {
     resolved: 'Challenge resolved', cracked: 'Crack detected', nextRound: 'Continue to next round', inspect: 'Inspect blueprint',
     xray: 'Argument X-ray', complete: 'Blueprint complete', needsRepair: 'Needs repair', mastery: 'Mastery',
     modules: 'modules online', links: 'valid links', cracks: 'cracks', strongest: 'Strongest connection',
-    repairTarget: 'Repair target', repair: 'Open repair bay', replay: 'New mission', source: 'Evidence source', limitation: 'Scope limit', close: 'Close',
+    repairTarget: 'Repair target', repair: 'Open repair bay', replay: 'New mission', source: 'Evidence source', method: 'Method', evidenceScope: 'Source scope', limitation: 'Scope limit', evidenceCheck: 'EVIDENCE LENS', close: 'Close',
     stressResult: 'Learning result', stable: 'Great connections!', stableBody: 'Every required module is ready, all three core ideas connect, and the blueprint answered Coach Nova’s questions beautifully.',
     repairTitle: 'Repair bay', repairBody: 'Replace one weak module. The blueprint recalculates instantly, without changing your position.',
     original: 'Before', revised: 'After', testRepair: 'Install repair', finish: 'Return to Argument X-ray', repaired: 'Blueprint recalculated',
@@ -46,6 +46,7 @@ const copy = {
     you: 'YOU', connected: 'CONNECTED', needsWork: 'NEEDS WORK', roundReview: 'ROUND REVIEW', battleReport: 'MISSION 01 // BLUEPRINT REVIEW', missionClear: 'MISSION CLEAR', systemBreach: 'REPAIR NEEDED', battlePerformance: 'LEARNING PERFORMANCE', missionComplete: 'MISSION COMPLETE',
     repairDuel: '05 // REPAIR WORKSHOP', module: 'MODULE', replacementModules: 'REPAIR MODULES', repairComplete: 'REPAIR COMPLETE', selectModule: 'SELECT A MODULE', semanticHint: 'Semantic fit matters more than card type.',
     novaScan: 'NOVA SCAN', canBuild: 'Builds', expectedLink: 'Expected connection', noExpectedLink: 'No new connection yet', crackHere: 'CRACK', resolvedCracks: 'Cracks repaired',
+    linkNoTag: 'Ideas do not match', linkScope: 'Scope too broad', linkRelation: 'Reasoning mismatch',
     invalidRebuttal: 'Rebuttal cards go to the tactic channel.', invalidTactic: 'Only a Rebuttal can enter the tactic channel.', invalidSlot: 'This card cannot build that module. Choose its glowing foundation.', invalidBlueprintSlot: 'That module is not available in this blueprint.', tooManyActions: 'Your build queue is full. Remove a card before adding another.', notEnoughFocus: 'Not enough Focus for that deployment.',
     aiThinking: 'Nova is reading your blueprint…', aiLive: 'GPT-5.6 COACHING', aiFallback: 'OFFLINE COACH', aiBoundary: 'Explanation only · rules stay deterministic', retryCoach: 'Retry Nova',
   },
@@ -69,7 +70,7 @@ const copy = {
     resolved: '已解除質疑', cracked: '發現裂痕', nextRound: '進入下一回合', inspect: '檢視完整藍圖',
     xray: '論證透視圖', complete: '藍圖完成', needsRepair: '需要修復', mastery: '掌握度',
     modules: '模組上線', links: '條有效連線', cracks: '個裂痕', strongest: '最強連線',
-    repairTarget: '修復目標', repair: '開啟修復艙', replay: '新任務', source: '證據來源', limitation: '適用邊界', close: '關閉',
+    repairTarget: '修復目標', repair: '開啟修復艙', replay: '新任務', source: '證據來源', method: '方法', evidenceScope: '來源範圍', limitation: '適用邊界', evidenceCheck: '證據透鏡', close: '關閉',
     stressResult: '學習成果', stable: '連得真漂亮！', stableBody: '所有必要模組都準備好了，三條核心想法完整連接，也漂亮地回答了 Nova 教練的問題。',
     repairTitle: '修復艙', repairBody: '替換一個薄弱模組。不改變立場，藍圖會即時重新計算。',
     original: '修復前', revised: '修復後', testRepair: '安裝修復卡', finish: '返回論證透視圖', repaired: '藍圖已重新計算',
@@ -80,6 +81,7 @@ const copy = {
     you: '你的藍圖', connected: '成功連接', needsWork: '還需加固', roundReview: '回合檢查', battleReport: '任務 01 // 藍圖檢查', missionClear: '任務完成', systemBreach: '需要修復', battlePerformance: '學習表現', missionComplete: '任務完成',
     repairDuel: '05 // 修復工坊', module: '模組', replacementModules: '修復模組', repairComplete: '修復完成', selectModule: '請選一個模組', semanticHint: '語意相容比卡牌類型更重要。',
     novaScan: 'NOVA 掃描', canBuild: '可建造', expectedLink: '預計連線', noExpectedLink: '目前不會新增連線', crackHere: '裂痕', resolvedCracks: '已修復裂痕',
+    linkNoTag: '想法沒有對上', linkScope: '範圍過廣', linkRelation: '推論方式不合',
     invalidRebuttal: '反駁卡要放進戰術通道。', invalidTactic: '只有反駁卡可以放進戰術通道。', invalidSlot: '這張卡不能建造該模組，請選擇它正在發光的地基。', invalidBlueprintSlot: '這張藍圖沒有開放該模組。', tooManyActions: '建造佇列已滿，請先移除一張卡。', notEnoughFocus: '專注力不足，無法完成這次部署。',
     aiThinking: 'Nova 正在閱讀你的藍圖…', aiLive: 'GPT-5.6 教練解說', aiFallback: '離線教練', aiBoundary: '只負責解說・規則仍由固定引擎判定', retryCoach: '重試 Nova',
   },
@@ -97,6 +99,14 @@ const localizedTags: Record<string, Record<Locale, string>> = {
 }
 
 const tagLabel = (tag: string, locale: Locale) => localizedTags[tag]?.[locale] ?? tag
+
+function connectionLabel(connection: ReturnType<typeof getConnections>[number], locale: Locale) {
+  if (connection.valid) return tagLabel(connection.sharedTags[0], locale)
+  if (connection.failure === 'scope-mismatch') return copy[locale].linkScope
+  if (connection.failure === 'relation-mismatch') return copy[locale].linkRelation
+  if (connection.failure === 'no-shared-tag') return copy[locale].linkNoTag
+  return '···'
+}
 
 type CalibrationOption = {
   value: Framing[keyof Framing]
@@ -273,7 +283,7 @@ function BlueprintMap({ blueprint, board, locale, actions = [], selectedCard, on
             {targeted && <span className="target-lock"><i /> {locale === 'en' ? 'CHECK' : '檢查'}</span>}
             {cracked && <span className="crack-marker"><i>!</i>{c.crackHere}</span>}
           </button>
-          {index < 3 && (() => { const connection = connections[index]; const crackedConnection = crackedTargets.includes(connection.id); return <div className={`connection ${connection.valid ? 'valid' : card && boardPreview[coreSlots[index + 1]] ? 'invalid' : ''} ${crackedConnection ? 'cracked' : ''}`}><span /><b>{crackedConnection ? `! ${c.crackHere}` : connection.valid ? connection.sharedTags[0] : '···'}</b></div> })()}
+          {index < 3 && (() => { const connection = connections[index]; const crackedConnection = crackedTargets.includes(connection.id); return <div className={`connection ${connection.valid ? 'valid' : card && boardPreview[coreSlots[index + 1]] ? 'invalid' : ''} ${crackedConnection ? 'cracked' : ''}`}><span /><b>{crackedConnection ? `! ${c.crackHere}` : connectionLabel(connection, locale)}</b></div> })()}
         </div>
       })}
     </div>
@@ -312,19 +322,76 @@ function CoachInsight({ result, loading, locale, onRetry, compact = false }: { r
   </section>
 }
 
+function useDialogFocus(onEscape?: () => void) {
+  const dialogRef = useRef<HTMLElement>(null)
+  const escapeHandler = useRef(onEscape)
+  escapeHandler.current = onEscape
+
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelector)).filter((element) => !element.hasAttribute('hidden'))
+    const firstFocusable = getFocusable()[0]
+    ;(firstFocusable ?? dialog).focus()
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && escapeHandler.current) {
+        event.preventDefault()
+        escapeHandler.current()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const focusable = getFocusable()
+      if (focusable.length === 0) {
+        event.preventDefault()
+        dialog.focus()
+        return
+      }
+      const first = focusable[0]
+      const last = focusable.at(-1)!
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      if (previousFocus?.isConnected) previousFocus.focus()
+    }
+  }, [])
+
+  return dialogRef
+}
+
 function DetailsModal({ card, locale, onClose }: { card: Card; locale: Locale; onClose: () => void }) {
   const c = copy[locale]
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
-  return <div className="modal-backdrop" role="presentation" onMouseDown={onClose}><section className="details-modal" role="dialog" aria-modal="true" aria-labelledby="details-title" onMouseDown={(event) => event.stopPropagation()}>
-    <button className="modal-close" onClick={onClose} aria-label={c.close} autoFocus>×</button>
+  const dialogRef = useDialogFocus(onClose)
+  return <div className="modal-backdrop" role="presentation" onMouseDown={onClose}><section ref={dialogRef} className="details-modal" role="dialog" aria-modal="true" aria-labelledby="details-title" tabIndex={-1} onMouseDown={(event) => event.stopPropagation()}>
+    <button className="modal-close" onClick={onClose} aria-label={c.close}>×</button>
     <span className={`modal-glyph type-${card.type}`}>{glyph[card.type]}</span><small>{typeText[card.type][locale]} · {card.cost} {c.focus}</small>
     <h2 id="details-title">{card.name[locale]}</h2><p>{card.statement[locale]}</p><div className="detail-effect">{card.effect[locale]}</div>
     <div className="detail-tags">{card.tags.map((tag) => <span key={tag}>{tagLabel(tag, locale)}</span>)}</div>
-    {card.source && <div className="source-panel"><small>{c.source}</small><a href={card.source.url} target="_blank" rel="noreferrer">{card.source.title}</a><span>{card.source.publisher} · {card.source.year}</span><small>{c.limitation}</small><p>{card.source.limitation[locale]}</p></div>}
+    {card.source && <div className="source-panel"><small>{c.source}</small><a href={card.source.url} target="_blank" rel="noreferrer">{card.source.title}</a><span>{card.source.publisher} · {card.source.year}</span><dl><div><dt>{c.method}</dt><dd>{card.source.method[locale]}</dd></div><div><dt>{c.evidenceScope}</dt><dd>{card.source.scope[locale]}</dd></div></dl><small>{c.limitation}</small><p>{card.source.limitation[locale]}</p></div>}
+  </section></div>
+}
+
+function ResolutionDialog({ lastTurn, turns, blueprint, locale, onContinue }: { lastTurn: TurnResult; turns: TurnResult[]; blueprint: Blueprint; locale: Locale; onContinue: () => void }) {
+  const c = copy[locale]
+  const dialogRef = useDialogFocus()
+  const review = reviewBlueprint(blueprint, turns)
+  return <div className="resolution-overlay"><section ref={dialogRef} className={lastTurn.answered ? 'success' : 'crack'} role="dialog" aria-modal="true" aria-live="polite" aria-labelledby="resolution-title" tabIndex={-1}>
+    <div className="clash-resolution-visual"><span className="player-sigil"><i>◆</i><b>{c.you}</b></span><span className="clash-burst"><i /><i /><b>{lastTurn.answered ? c.connected : c.needsWork}</b></span><ExaminerAvatar alert={!lastTurn.answered} /></div>
+    <span className="resolution-icon">{lastTurn.answered ? '✓' : '!'}</span><small>{c.round} 0{lastTurn.turn + 1} · {c.roundReview}</small><h2 id="resolution-title">{lastTurn.answered ? c.resolved : c.cracked}</h2><p>{lastTurn.feedback[locale]}</p>
+    <div className="resolution-stats"><span><b>{review.filledRequired}</b>{c.modules}</span><span><b>{review.validConnections}</b>{c.links}</span><span><b>{review.cracks.length}</b>{c.cracks}</span></div>
+    <PrimaryButton onClick={onContinue}>{turns.length === 3 ? c.inspect : c.nextRound}</PrimaryButton>
   </section></div>
 }
 
@@ -575,6 +642,7 @@ export default function App() {
   if (screen === 'build') {
     const lastTurn = turns.at(-1)
     const remaining = Math.max(0, 3 - selectionCost(board, actions))
+    const guideStep = selectedCard ? 1 : actions.length ? 2 : 0
     return <Shell {...shellProps}><main className="build-screen world-build">
       <Arena3D mode="build" className="world-build-canvas" activeSlots={Object.keys(liveBoard) as SlotType[]} target={challenge.target} eventKey={turns.length + actions.length} />
       <header className="build-header match-hud"><div className="match-title"><span>{locale === 'en' ? 'MISSION 01' : '任務 01'} // {blueprint.name[locale]}</span><h1>{locale === 'en' ? 'Idea Playground' : '想法遊樂場'}</h1></div><div className="match-scoreboard"><span><small>{c.yourLinks}</small><strong>{liveReview.validConnections}</strong></span><i>→</i><span><small>{c.connectionGoal}</small><strong>3</strong></span></div><div className="round-readout"><small>{c.round}</small><strong>{Math.min(turns.length + 1, 3)}</strong><span>/ 3</span></div><div className="focus-readout"><small>{c.focus}</small><strong>{remaining}</strong><span className="focus-pips">{[1, 2, 3].map((pip) => <i key={pip} className={pip <= remaining ? 'active' : ''} />)}</span></div></header>
@@ -585,8 +653,8 @@ export default function App() {
       </section>
       {selectedCard && <aside className="selected-card-coach" role="status" aria-live="polite"><span className="scan-nova">N</span><div><small>{c.novaScan} · {c.canBuild} {selectedCard.allowedSlots.map((slot) => slotText[slot][locale]).join(' / ')}</small><strong>{selectedCard.statement[locale]}</strong><p>{selectedCard.effect[locale]}</p></div><em>{selectedPreviewConnections.length ? `${c.expectedLink}: ${selectedPreviewConnections.map((connection) => `${slotText[connection.from][locale]} → ${slotText[connection.to][locale]}`).join(' · ')}` : c.noExpectedLink}</em></aside>}
       {placementStatus && <div className="deployment-status" role="status" aria-live="assertive"><i>!</i><span>{placementStatus}</span></div>}
-      <section className="hand-area player-deck"><header><div><span className="deck-count"><b>{hand.length}</b><small>{c.cardsLabel}</small></span><div><small>{c.chooseBuild}</small><h2>{c.hand}</h2></div></div><span>{selectedCard ? (locale === 'en' ? `Now choose the glowing ${slotText[selectedCard.allowedSlots[0]].en} foundation.` : `接著選擇發光的「${slotText[selectedCard.allowedSlots[0]][locale]}」地基。`) : (locale === 'en' ? 'Pick a card, then deploy its 3D monument into the world.' : '先選一張卡，再把它的 3D 建築部署到世界中。')}</span></header><div className="hand-grid">{hand.map((card) => { const staged = actions.some((action) => action.cardId === card.id); const disabled = !staged && (actions.length >= 2 || selectionCost(board, [...actions, { cardId: card.id, slot: card.type === 'rebuttal' ? 'tactic' : card.allowedSlots[0] }]) > 3); return <CardFace key={card.id} card={card} locale={locale} selected={selectedCardId === card.id} staged={staged} disabled={disabled} onSelect={() => toggleCard(card)} onDetails={() => setDetailsCard(card)} draggable={card.type !== 'rebuttal'} onDragStart={() => { setSelectedCardId(card.id); setPlacementStatus(null); playSound('select') }} /> })}</div></section>
-      {showResolution && lastTurn && <div className="resolution-overlay"><section className={lastTurn.answered ? 'success' : 'crack'} role="dialog" aria-modal="true" aria-live="polite"><div className="clash-resolution-visual"><span className="player-sigil"><i>◆</i><b>{c.you}</b></span><span className="clash-burst"><i /><i /><b>{lastTurn.answered ? c.connected : c.needsWork}</b></span><ExaminerAvatar alert={!lastTurn.answered} /></div><span className="resolution-icon">{lastTurn.answered ? '✓' : '!'}</span><small>{c.round} 0{lastTurn.turn + 1} · {c.roundReview}</small><h2>{lastTurn.answered ? c.resolved : c.cracked}</h2><p>{lastTurn.feedback[locale]}</p><div className="resolution-stats"><span><b>{reviewBlueprint(blueprint, turns).filledRequired}</b>{c.modules}</span><span><b>{reviewBlueprint(blueprint, turns).validConnections}</b>{c.links}</span><span><b>{reviewBlueprint(blueprint, turns).cracks.length}</b>{c.cracks}</span></div><PrimaryButton onClick={() => { setShowResolution(false); if (turns.length === 3) setScreen('xray') }}>{turns.length === 3 ? c.inspect : c.nextRound}</PrimaryButton></section></div>}
+      <section className="hand-area player-deck"><header><div><span className="deck-count"><b>{hand.length}</b><small>{c.cardsLabel}</small></span><div><small>{c.chooseBuild}</small><h2>{c.hand}</h2></div></div><ol className="turn-guide" aria-label={locale === 'en' ? 'Turn controls' : '本回合操作'}>{[c.pick, c.place, c.commit].map((label, index) => <li key={label} className={`${index < guideStep ? 'done' : ''} ${index === guideStep ? 'active' : ''}`} aria-current={index === guideStep ? 'step' : undefined}><i>{index < guideStep ? '✓' : index + 1}</i><span>{label}</span></li>)}</ol></header><div className="hand-grid">{hand.map((card) => { const staged = actions.some((action) => action.cardId === card.id); const disabled = !staged && (actions.length >= 2 || selectionCost(board, [...actions, { cardId: card.id, slot: card.type === 'rebuttal' ? 'tactic' : card.allowedSlots[0] }]) > 3); return <CardFace key={card.id} card={card} locale={locale} selected={selectedCardId === card.id} staged={staged} disabled={disabled} onSelect={() => toggleCard(card)} onDetails={() => setDetailsCard(card)} draggable={card.type !== 'rebuttal'} onDragStart={() => { setSelectedCardId(card.id); setPlacementStatus(null); playSound('select') }} /> })}</div></section>
+      {showResolution && lastTurn && <ResolutionDialog lastTurn={lastTurn} turns={turns} blueprint={blueprint} locale={locale} onContinue={() => { setShowResolution(false); if (turns.length === 3) setScreen('xray') }} />}
       {detailsCard && <DetailsModal card={detailsCard} locale={locale} onClose={() => setDetailsCard(null)} />}
     </main></Shell>
   }
@@ -595,14 +663,15 @@ export default function App() {
     const strongest = effectiveReview.strongestConnection
     const repairSlot = effectiveReview.repairSlot
     const earnedStars = effectiveReview.complete ? (effectiveReview.cracks.length === 0 && effectiveReview.mastery >= 90 ? 3 : 2) : 1
+    const evidenceCard = effectiveBoard.evidence ? getCard(effectiveBoard.evidence) : null
     return <Shell {...shellProps}><main className="xray-screen arena-result"><ArenaBackdrop /><header className={`result-hero ${effectiveReview.complete ? 'complete' : 'repair'}`}><div><span>{c.battleReport}</span><small>{effectiveReview.complete ? c.missionClear : c.systemBreach}</small><h1>{c.xray}</h1><h2>{effectiveReview.complete ? c.complete : c.needsRepair}</h2></div><div className="result-rank"><MissionStars filled={earnedStars} locale={locale} /><ScoreRing review={effectiveReview} locale={locale} /></div></header>
       <div className="result-arena-layout"><section className="result-board holo-table"><Arena3D mode="result" className="result-webgl-arena" activeSlots={Object.keys(effectiveBoard) as SlotType[]} result={effectiveReview.complete ? 'success' : 'crack'} eventKey={repairResult ? 1 : 0} /><span className="table-beam" /><span className="table-rim" /><div className="result-model-legend" aria-label={locale === 'en' ? 'Completed 3D argument monuments' : '已完成的立體論證建築'}>{slotOrder.map((slot) => {
         const cardId = effectiveBoard[slot]
         if (!cardId) return null
         const card = getCard(cardId)
         return <span key={slot} className={`result-model-chip model-${slot}`}><i>{glyph[slot]}</i><small>{slotText[slot][locale]}</small><b>{card.name[locale]}</b></span>
-      })}</div></section><aside className="battle-debrief"><header><span className="reward-emblem"><i>◆</i><b>{earnedStars}</b></span><div><small>{c.battlePerformance}</small><h3>{effectiveReview.complete ? (locale === 'en' ? 'Architect rank secured' : '取得架構師評級') : (locale === 'en' ? 'Repair token awarded' : '獲得修復權限')}</h3></div></header><div className="result-metrics"><span><b>{effectiveReview.filledRequired}/{effectiveReview.requiredCount}</b>{c.modules}</span><span><b>{effectiveReview.validConnections}/3</b>{c.links}</span><span><b>{effectiveReview.cracks.length}</b>{c.cracks}</span></div><p>{locale === 'en' ? 'Mastery measures structural performance, not whether your real-world position is true.' : '掌握度衡量論證結構表現，不代表現實立場必然正確。'}</p><CoachInsight result={coachResult} loading={coachLoading} locale={locale} compact onRetry={() => setCoachAttempt((value) => value + 1)} /></aside>
-        <section className="analysis-card strong"><small>{c.strongest}</small><h3>{strongest ? `${slotText[strongest.from][locale]} → ${slotText[strongest.to][locale]}` : locale === 'en' ? 'No stable link yet' : '尚無穩定連線'}</h3><p>{strongest ? (locale === 'en' ? `Both modules share ${strongest.sharedTags.map((tag) => tagLabel(tag, locale)).join(' and ')}. That gives the inference a visible reason to hold.` : `兩個模組共用「${strongest.sharedTags.map((tag) => tagLabel(tag, locale)).join('、')}」。這讓推論有明確的連接原因。`) : (locale === 'en' ? 'The modules occupy slots, but their semantic tags do not support one another.' : '模組雖然佔了槽位，但語意標籤無法互相支持。')}</p></section>
+      })}</div></section><aside className="battle-debrief"><header><span className="reward-emblem"><i>◆</i><b>{earnedStars}</b></span><div><small>{c.battlePerformance}</small><h3>{effectiveReview.complete ? (locale === 'en' ? 'Architect rank secured' : '取得架構師評級') : (locale === 'en' ? 'Repair token awarded' : '獲得修復權限')}</h3></div></header><div className="result-metrics"><span><b>{effectiveReview.filledRequired}/{effectiveReview.requiredCount}</b>{c.modules}</span><span><b>{effectiveReview.validConnections}/3</b>{c.links}</span><span><b>{effectiveReview.cracks.length}</b>{c.cracks}</span></div><p>{locale === 'en' ? 'Mastery measures structural performance, not whether your real-world position is true.' : '掌握度衡量論證結構表現，不代表現實立場必然正確。'}</p>{evidenceCard?.source && <section className="evidence-trace"><small>{c.evidenceCheck}</small><strong>{evidenceCard.name[locale]}</strong><span><b>{c.method}</b>{evidenceCard.source.method[locale]}</span><span><b>{c.evidenceScope}</b>{evidenceCard.source.scope[locale]}</span><p><b>{c.limitation}</b>{evidenceCard.source.limitation[locale]}</p></section>}<CoachInsight result={coachResult} loading={coachLoading} locale={locale} compact onRetry={() => setCoachAttempt((value) => value + 1)} /></aside>
+        <section className="analysis-card strong"><small>{c.strongest}</small><h3>{strongest ? `${slotText[strongest.from][locale]} → ${slotText[strongest.to][locale]}` : locale === 'en' ? 'No stable link yet' : '尚無穩定連線'}</h3><p>{strongest ? (locale === 'en' ? `Both modules share ${strongest.sharedTags.map((tag) => tagLabel(tag, locale)).join(' and ')}, stay within the same scope, and use compatible reasoning.` : `兩個模組共用「${strongest.sharedTags.map((tag) => tagLabel(tag, locale)).join('、')}」，適用範圍一致，推論方式也相容。`) : (locale === 'en' ? 'The modules occupy slots, but their ideas, scope, or reasoning do not support one another.' : '模組雖然佔了槽位，但想法、適用範圍或推論方式無法互相支持。')}</p></section>
         {effectiveReview.complete
           ? <section className="analysis-card stable"><small>{c.stressResult}</small><h3>{c.stable}</h3><p>{c.stableBody}</p></section>
           : <section className="analysis-card weak"><small>{c.repairTarget}</small><h3>{slotText[repairSlot][locale]}</h3><p>{locale === 'en' ? `Repair the ${slotText[repairSlot].en} module. Choose content that shares the blueprint’s ${blueprint.preferredTags.slice(0, 2).map((tag) => tagLabel(tag, locale)).join(' / ')} logic.` : `修復「${slotText[repairSlot]['zh-TW']}」模組。選擇能連接藍圖「${blueprint.preferredTags.slice(0, 2).map((tag) => tagLabel(tag, locale)).join('／')}」邏輯的內容。`}</p></section>}</div>

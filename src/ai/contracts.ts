@@ -35,6 +35,8 @@ export const CoachCardSnapshotSchema = z.object({
     title: z.string().min(1).max(180),
     publisher: z.string().min(1).max(120),
     year: z.number().int().min(1900).max(2100),
+    method: BilingualCoachTextSchema,
+    scope: BilingualCoachTextSchema,
     limitation: BilingualCoachTextSchema,
   }).strict().optional(),
 }).strict()
