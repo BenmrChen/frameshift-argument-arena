@@ -1,12 +1,14 @@
 # FrameShift: Argument Architect
 
-> Build Week status: the bilingual 3D product, scoped semantic rules, deterministic repair loop, guarded GPT-5.6 gateway, WebGL rescue, and automated journeys are implemented. Public deployment, an authenticated production GPT call, first-player evidence, and the final submission video are not complete yet.
+> Build Week status: the bilingual 3D product, deterministic learning loop, guarded GPT-5.6 gateway, WebGL rescue, automated journeys, and public Vercel deployment are complete. The authenticated production GPT call, first-player evidence, public YouTube upload, and final Devpost submission are the remaining external gates.
 
 **Build the argument. Grow every idea.**
 
 ## Build Week summary (English)
 
 FrameShift is a short, replayable argument-building game for the OpenAI Build Week Education category. Players first turn a vague opinion into a precise mission, then construct a Claim → Reason → Evidence → Warrant blueprint, survive visible challenges, inspect structural cracks, and repair the weakest part of their argument.
+
+Public demo: [frameshift-argument-architect.vercel.app](https://frameshift-argument-architect.vercel.app)
 
 The game combines a bright, original Three.js learning world with a deterministic TypeScript rules engine. GPT-5.6 is implemented as a server-side Coach Nova explanation layer: it can personalize mission briefs, X-ray feedback, and repair coaching, but it can never change card legality, connections, cracks, mastery, or completion. The complete game remains playable through curated fallback content when the model, network, or API key is unavailable.
 
@@ -16,6 +18,7 @@ Current evidence:
 - two position-aware framing routes, 16 curated bilingual cards, six challenges, deterministic tag/scope/relation scoring, 35 unit/contract tests, and eight Playwright journeys;
 - original model-first 3D academy using locally hosted CC0 assets with recorded provenance;
 - responsive desktop and phone-landscape interaction, click, drag-and-drop, trapped/restored dialog focus, 44 px primary touch targets, reduced-motion support, and a playable 2D rescue when WebGL fails;
+- production Vercel deployment with a healthy homepage and a structured server-side fallback when `OPENAI_API_KEY` is absent;
 - remaining submission blockers and their evidence gates are tracked in [`docs/BUILD_WEEK_FINAL_REVIEW.md`](docs/BUILD_WEEK_FINAL_REVIEW.md) and [`TODOS.md`](TODOS.md).
 
 ## 中文簡介
@@ -85,7 +88,7 @@ The gateway, schemas, protected-field boundary, visible Coach Nova states, and f
 
 Implementation references: [GPT-5.6 model](https://developers.openai.com/api/docs/models/gpt-5.6) and [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
-Codex was used for product and engineering review, the argument-game pivot, deterministic rules and tests, the original 3D interaction layer, localization and responsive QA, asset/license tracing, and this final Build Week readiness audit. The submission will include the primary Codex task `/feedback` Session ID after the final public build is verified.
+Codex was used for product and engineering review, the argument-game pivot, deterministic rules and tests, the original 3D interaction layer, localization and responsive QA, asset/license tracing, deployment debugging, and this final Build Week readiness audit. The primary Codex task Session ID is recorded for the `/feedback` submission field: `019f6f66-54cf-7580-8265-644eca7940f2`.
 
 Evidence 卡只顯示已策展來源、方法、適用範圍與限制。Mastery 衡量論證結構，不宣告玩家的現實立場為真。
 
