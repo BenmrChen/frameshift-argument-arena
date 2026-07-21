@@ -13,7 +13,7 @@ import {
   type CoachApiSuccess,
   type CoachErrorCode,
   type CoachRequest,
-} from '../src/ai/contracts'
+} from '../src/ai/contracts.js'
 
 export interface VercelRequest {
   method?: string
