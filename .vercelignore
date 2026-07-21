@@ -1,0 +1,7 @@
+artifacts/
+coverage/
+docs/
+e2e/
+playwright-report/
+test-results/
+*.log
