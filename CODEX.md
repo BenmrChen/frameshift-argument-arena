@@ -64,7 +64,7 @@
 
 ## 預定變更
 
-Repository 內的 Build Week 最終 review／repair／localization／GPT gateway、scope／relation、Evidence quality、WebGL rescue 與 modal／touch accessibility 已完成。下一批工作只處理外部 gate 與兩個誠實的內部 P1：公開部署、真實 GPT-5.6 response evidence、桌面／手機無痕 smoke test、3–5 位首次玩家、外測前三大阻塞、typed EventLog、低階裝置效能、三分鐘有聲影片、Devpost 文案與 `/feedback` Session ID。
+Repository 內的產品 P0 與公開 Vercel deployment 已完成。下一批工作只處理剩餘外部 gate 與兩個誠實的內部 P1：production API key／真實 GPT-5.6 response evidence、桌面／手機無痕 smoke、3–5 位首次玩家、外測前三大阻塞、公開 YouTube／Devpost submit、typed EventLog 與低階裝置效能。
 
 ## 已完成變更
 
@@ -102,6 +102,9 @@ Repository 內的 Build Week 最終 review／repair／localization／GPT gateway
 - 3D GLB prototype 改為 module-level promise cache，刪除 5 個未使用載入項，完整旅程不再每個畫面重 parse；
 - 完成 5 個 Vitest 檔案、35 個 unit／contract tests 與 8 條 Playwright 玩家流程；
 - 同步 README、PRD、Roadmap、素材／平台文件與產品總覽。
+- 以 Vercel 帳號 `mingrenchen16-1310` 公開部署 `https://frameshift-argument-architect.vercel.app`；修正 TypeScript 7 serverless builder 相容性與 Node ESM contract import，production `/api/coach` 不再 crash；
+- 建立 Devpost project `https://devpost.com/software/debate-arena-37oexd` 的英文 write-up、Built with、公開 repository 與 thumbnail，並記錄 Education 類別及 Codex Session ID；
+- 產生含實際 Home → Calibration → Build → X-ray／Repair 旅程的 2:42.491 AI 配音節奏草稿；final 改用 HyperFrames 動態編排與使用者真人旁白，錄音稿為 `docs/DEMO_VOICEOVER_SCRIPT.md`。
 
 ## 驗證
 
@@ -114,13 +117,16 @@ Repository 內的 Build Week 最終 review／repair／localization／GPT gateway
 - 1080×1080 Preview／Build 截圖確認任務正文、Coach 提問、模型名稱、必要模組與操作文字符合桌機字級下限且未互相遮擋；
 - 三個 Evidence URL 已核對可到達 AERA／APA／NCME 與 UNESCO 官方頁面，標題、發布者與年份相符；
 - `git diff --check`：通過。
+- Vercel production：Home 回 `200 text/html`；有效 `/api/coach` request 在未設定 key 時回結構化 `503 NOT_CONFIGURED`，主流程可轉 deterministic fallback；deployment `dpl_5bXitjPAUg7jx77JaHXTCdwZwVrG`；
+- 最新 runtime 修正後 `npm test`：35/35 通過；`npm run build`：通過；PR #3 已 merge 到 main (`40d6ae`)。
 
 ## 剩餘風險
 
 - 已完成 CC0 模型整合、授權紀錄與 prototype cache；目前載入 26 個 GLB，仍需在低階手機驗證 GPU memory 與首次場景 ready time；
 - 尚無同步 PvP；需以首次玩家測試確認 Coach Nova 的親和力、卡牌可讀性、首次部署時間與五分鐘完成率；
-- 尚無公開部署網址與真實首次玩家測試；
-- GPT schemas、gateway、runtime validation、request budget 與 fallback 已實作；尚無 final public environment 的真實 authenticated response ID；
+- 公開部署已完成；尚缺無登入 desktop／phone 完整 smoke 與真實首次玩家測試；
+- GPT schemas、gateway、runtime validation、request budget 與 fallback 已實作；production 尚未設定 `OPENAI_API_KEY`，因此仍無真實 authenticated response ID；
+- 最終影片尚待使用者錄音、HyperFrames 合成與公開 YouTube；Devpost 正式 submit 尚未完成；
 - UI、replay 與 GPT snapshot 尚未共用版本化 typed EventLog；目前 deterministic review 仍從 turns／board state 計算；
 - 16 張卡的語意與難度仍需以 3–5 位外部玩家校正；
 - Evidence pack 雖有來源與限制，提交前仍應逐張做內容審閱；

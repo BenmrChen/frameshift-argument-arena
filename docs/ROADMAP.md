@@ -77,7 +77,7 @@ Exit gate：
 - 可信 evidence pack 與來源限制顯示；
 - 不含多餘個資的 sanitized logs 與 request budget。
 
-尚缺：在最終公開部署設定 key，保存一次真實 GPT-5.6 成功 response ID，並以無 key／offline 狀態完成 fallback smoke test。`frame_analysis` 與 `adaptive_challenge` 已移到賽後評估，不阻擋本次提交。
+公開 Vercel deployment 已完成，無 key 的 production request 會正確回傳 `503 NOT_CONFIGURED` 並交由 deterministic fallback 接手。尚缺：設定 server-only key，保存一次真實 GPT-5.6 成功 response ID。`frame_analysis` 與 `adaptive_challenge` 已移到賽後評估，不阻擋本次提交。
 
 ### 產品打磨
 
@@ -115,7 +115,7 @@ Exit gate：
 - repository setup 不需口頭說明；
 - 沒有已知 P0／P1 問題。
 
-目前 exit gate：**未通過**。Repository 內部 P0 已關閉；剩餘阻塞為 public deploy／authenticated GPT evidence／首次玩家／影片與 Devpost 提交包。詳細缺口、競賽規則與完成證據見 `BUILD_WEEK_FINAL_REVIEW.md`；可執行清單見根目錄 `TODOS.md`。
+目前 exit gate：**未通過**。Repository 內部 P0 與 public deploy 已關閉；剩餘阻塞為 authenticated GPT evidence、首次玩家、public smoke、公開 YouTube 與 Devpost 正式提交。詳細缺口、競賽規則與完成證據見 `BUILD_WEEK_FINAL_REVIEW.md`；可執行清單見根目錄 `TODOS.md`。
 
 ## Phase 3：只選一個額外亮點
 

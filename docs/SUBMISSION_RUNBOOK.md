@@ -1,6 +1,6 @@
 # FrameShift Build Week Submission Runbook
 
-狀態：`Ready to execute`  
+狀態：`In progress — production deployed`
 最後更新：2026-07-21
 
 本文件只處理 repository 之外的最後交付。任何項目沒有 URL、response ID、測試紀錄或公開連結，就不能標成完成。
@@ -18,7 +18,7 @@
 
 | URL | Commit SHA | GPT response ID | Desktop smoke | Phone smoke | Fallback smoke |
 | --- | --- | --- | --- | --- | --- |
-| 待填 | 待填 | 待填 | 待填 | 待填 | 待填 |
+| https://frameshift-argument-architect.vercel.app | source `7801b2b`；merged main `40d6ae`；Vercel `dpl_5bXitjPAUg7jx77JaHXTCdwZwVrG` | 待設定 key 後保存 | Home 200、API structured response；完整旅程待跑 | 待跑 | 2026-07-21：有效 request 回 `503 NOT_CONFIGURED`，fallback contract 正常 |
 
 ## 2. First-player protocol
 
@@ -59,7 +59,7 @@
 | 1:58–2:20 | GPT-5.6 Coach＋fallback | GPT 只解釋 deterministic snapshot；Structured Outputs 不能改牌、連線、Crack 或分數；離線仍能玩完。 |
 | 2:20–2:40 | 架構圖／結尾 | React＋Three.js presentation、pure TypeScript engine、server gateway；教育價值是讓玩家能說明一條推論，而不是讓 AI 代答。 |
 
-錄影 gate：公開 YouTube、總長不超過 3:00、真人 voiceover 清楚可聽、1080p、游標可見、不要在影片中暴露 API key 或未公開個資。
+錄影現況：`artifacts/build-week-demo/frameshift-build-week-demo.mp4` 是 2:42.491 的 AI 配音節奏草稿，不作為 final。最終版改用 HyperFrames 編排實際 gameplay、重點字幕與轉場，搭配使用者真人旁白；錄音稿在 `docs/DEMO_VOICEOVER_SCRIPT.md`。錄影 gate 仍為：公開 YouTube、總長不超過 3:00、voiceover 清楚可聽、不要在影片中暴露 API key 或未公開個資。
 
 ## 4. Devpost narrative checklist
 
@@ -72,6 +72,8 @@
 - Attribution：Kenney CC0、Google Fonts OFL、原創 UI／構圖；明確說明未使用 AWS 素材。
 - Repository：公開或依官方規則提供存取，`LICENSE`、README、setup、test、`.env.example` 皆可見。
 - Codex：在主要開發 task 執行 `/feedback`，保存 Session ID。
+
+目前 Devpost draft：`https://devpost.com/software/debate-arena-37oexd`。英文名稱、tagline、完整 write-up、Built with、production URL、公開 repository 與 thumbnail 已完成；待加入公開 YouTube URL 並正式送出。主要 Codex Session ID：`019f6f66-54cf-7580-8265-644eca7940f2`。
 
 ## 5. Final hour checklist
 

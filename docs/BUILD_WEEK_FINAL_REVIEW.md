@@ -8,11 +8,11 @@ Source of truth：本文件記錄競賽就緒度；產品行為以 `PRODUCT_SPEC
 
 FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升為一個完整、明亮、雙語的 3D 教育遊戲：Repair 會重新評估原 Challenge 並保存結果、選牌與非法部署有白話回饋、tag／scope／relation 共同決定連線、Evidence 顯示方法與適用邊界、WebGL 失敗仍可玩、Crack 錨定具體模組／連線、GPT-5.6 教練 gateway 有嚴格權限邊界，英文與繁中旅程都有瀏覽器證據。
 
-專案仍**尚未 competition-ready**，因為最後的 submission blockers 是不能由本機程式碼假裝完成的外部 gate；另有 typed EventLog 與低階實機效能兩項誠實 P1，但目前沒有證據顯示它們會阻斷主流程：
+專案已公開部署，但仍**尚未 competition-ready**，因為最後的 submission blockers 是不能由本機程式碼假裝完成的外部 gate；另有 typed EventLog 與低階實機效能兩項誠實 P1，但目前沒有證據顯示它們會阻斷主流程：
 
 1. gateway 已完成，但尚未在最終公開環境以真實 `OPENAI_API_KEY` 保存一次成功 response ID；
-2. 尚無公開 HTTPS URL 與 3–5 位首次玩家的真實結果；
-3. Devpost 文案、三分鐘有聲影片、thumbnail 與 Codex `/feedback` Session ID 尚未完成。
+2. 公開 HTTPS URL 已上線，但尚缺無登入完整 smoke 與 3–5 位首次玩家的真實結果；
+3. Devpost 英文 draft、thumbnail、Codex Session ID、實際 gameplay 素材與真人旁白稿已完成；尚缺使用者錄音、HyperFrames final、公開 YouTube 與正式提交。
 
 本輪的策略是保住已完成且有辨識度的核心，先修學習閉環、可理解性與競賽證據，不在截止前擴張成第二議題、帳號、多人或原生 App。
 
@@ -63,9 +63,9 @@ FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升
 | 全旅程繁中／英文切換 | complete | 中文成功全旅程、reload persistence、英文 E2E | — |
 | 桌面、手機橫向、鍵盤、reduced motion | partial | E2E、safe-area、可讀字級、非顏色狀態、modal focus trap／restore、44 px 主要觸控 audit | 低階實機 |
 | GPT-5.6 server gateway | partial | Responses API、GPT-5.6 Structured Outputs、13 tests、可見 fallback UI | 公開環境真實成功 call 與 response ID |
-| 公開 demo URL | missing | 本機可運作 | 部署與 smoke test |
+| 公開 demo URL | partial | `https://frameshift-argument-architect.vercel.app`；Home 200；API fallback JSON 正常 | 無登入完整 desktop／phone smoke |
 | 3–5 位首次玩家測試 | missing | 無外部資料 | 首次部署時間、完成率、連線理解、repair 改善 |
-| 英文 README／Devpost／有聲影片／Session ID | partial | 英文 README／setup／architecture 已完成 | Devpost、影片、thumbnail、Session ID |
+| 英文 README／Devpost／有聲影片／Session ID | partial | README、Devpost 英文 draft、thumbnail、Session ID、gameplay capture、真人逐字稿 | 真人錄音、HyperFrames final、公開 YouTube URL與正式 Devpost submission |
 | 素材來源與授權 | complete | `CREDITS.md`、manifest、licenses | 提交文案引用 |
 
 ## P0：截止前必須完成
@@ -100,9 +100,9 @@ FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升
 
 完成證據：`9f305b0`；13 個 API contract／client／gateway tests、fallback E2E、README 架構與可見 Coach Nova UI。尚缺：在公開環境保存一次真實 GPT-5.6 response ID，並在 demo 同時展示成功與 fallback。
 
-### P0-4 — 公開與驗證（未完成）
+### P0-4 — 公開與驗證（deployment 完成；外測待完成）
 
-- 部署公開 HTTPS URL；
+- ~~部署公開 HTTPS URL；~~ 2026-07-21 完成：`https://frameshift-argument-architect.vercel.app`；
 - 無登入完成完整流程，桌面與手機至少各一次 smoke test；
 - 3–5 位首次玩家在沒有開發者提示下測試；
 - 記錄首次合法部署時間、是否在五分鐘內完成、能否說明一條連線、repair 是否改善；
@@ -110,11 +110,11 @@ FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升
 
 完成證據：URL、日期化測試表、問題與修正 commit。
 
-### P0-5 — 提交包（README 完成；其餘未完成）
+### P0-5 — 提交包（本機內容完成；公開與 submit 待完成）
 
 - README 增加英文摘要、setup、architecture、GPT-5.6、Codex、fallback、license 與 Build Week change log；
-- 錄製不超過 3:00 的公開 YouTube voiceover demo；
-- 準備 Education 類別英文 Devpost 文案與 thumbnail；
+- 實際 gameplay 與 AI 配音節奏草稿已完成；final 改用 HyperFrames＋使用者真人旁白，總長仍須不超過 3:00；
+- ~~準備 Education 類別英文 Devpost 文案與 thumbnail；~~ draft 與 thumbnail 已完成；待 production／YouTube URL 與正式 submit；
 - repo 公開且含 LICENSE，或完成官方評審存取；
 - 從主要 Codex task 執行 `/feedback` 並保存 Session ID；
 - 截止前至少預留一小時做無痕視窗最終驗證與提交。
@@ -123,12 +123,12 @@ FrameShift 的 repository 內部產品閉環已從「可玩垂直切片」提升
 
 | 順序 | 下一步 | 完成證據 | 是否可平行 |
 | --- | --- | --- | --- |
-| 1 | 部署公開 HTTPS build，設定 server-only key | URL、deployment SHA、真實 GPT response ID、fallback screenshot | 否；其他外部證據依賴它 |
-| 2 | 無痕桌面＋手機 smoke test | 成功與 fallback 各一局、console／network 紀錄 | 可和影片腳本平行 |
+| 1 | 設定 production server-only key | 真實 GPT response ID | 否；authenticated evidence 依賴它 |
+| 2 | 無痕桌面＋手機 smoke test | 成功與 fallback 各一局、console／network 紀錄 | 可和上傳影片平行 |
 | 3 | 3–5 位首次玩家測試 | 下方表格、三大阻塞、必要修正 commit | 可由多人平行 |
-| 4 | 只修外測前三大阻塞 | regression tests、before/after screenshot | 否；修完再錄影 |
-| 5 | 2:40 有聲 demo＋thumbnail＋Devpost 文案 | 公開 YouTube、英文提交草稿 | 可部分平行 |
-| 6 | 最終規則／授權／repo access／`/feedback` audit | checklist 全綠、Session ID | 最後執行 |
+| 4 | 只修外測前三大阻塞 | regression tests、before/after screenshot | 否；修完再提交 |
+| 5 | 合成 HyperFrames 真人旁白 demo 並補 Devpost URLs | 公開 YouTube、完整 submission draft | 可部分平行 |
+| 6 | 最終規則／授權／repo access／Session ID audit 與 submit | checklist 全綠、Devpost confirmation | 最後執行 |
 
 ## P1：明顯提高可信度
 

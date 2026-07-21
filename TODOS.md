@@ -11,9 +11,10 @@
 - [x] **P0-04 Full-journey localization** — `855ed3f`；英文與繁中成功旅程、中文偏好 reload、`html lang`、1080×1080 與手機橫向 E2E 通過。
 - [x] **P0-05a GPT-5.6 integration implementation** — `9f305b0`；server-only Responses API＋GPT-5.6 Structured Outputs、sanitized snapshot、protected fields、timeout／refusal／rate-limit／schema／無 key fallback，13 個 AI contract/client/gateway tests 通過。
 - [ ] **P0-05b Authenticated production evidence** — 在最終公開環境設定 `OPENAI_API_KEY`，保存一次真實 GPT-5.6 成功 response ID、一次離線 fallback 截圖與無痕 smoke test；完成前不可聲稱 production live AI 已驗證。
-- [ ] **P0-06 Public deployment** — 建立 production env、公開 HTTPS URL、無痕視窗與手機 smoke test。完成證據：URL、日期、測試紀錄。
+- [x] **P0-06a Public deployment** — 2026-07-21 已部署 `https://frameshift-argument-architect.vercel.app`；source `7801b2b`、merged main `40d6ae`、Vercel deployment `dpl_5bXitjPAUg7jx77JaHXTCdwZwVrG`。Home 200，`/api/coach` 已修正 ESM runtime crash，缺 key 時正確回 `503 NOT_CONFIGURED` JSON。
+- [ ] **P0-06b Public smoke evidence** — 以無登入桌面完成完整旅程，並以手機橫向完成至少一回合與 Repair；記錄 console／network 與日期。
 - [ ] **P0-07 First-player evidence** — 3–5 位首次玩家；記錄首次部署、完整局時間、連線說明、repair 是否改善與三大阻塞。完成證據：`docs/BUILD_WEEK_FINAL_REVIEW.md` 測試表。
-- [ ] **P0-08 Submission package** — 英文 README／Devpost 文案、公開有聲 YouTube demo ≤3:00、thumbnail、Education 類別、repository access／LICENSE、Codex `/feedback` Session ID。完成證據：公開連結與最終 checklist。
+- [ ] **P0-08 Submission package** — README、Devpost 英文 draft、thumbnail、公開 repo／LICENSE、Education 類別與 Codex Session ID 已完成；HyperFrames 最終影片架構與真人逐字稿已定。剩餘：使用者錄音、合成／公開 YouTube、把 production URL／影片填回 Devpost、正式 submit 與 confirmation。
 
 ## P1 — High-value credibility and UX
 
